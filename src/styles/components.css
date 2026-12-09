@@ -81,7 +81,7 @@
 .twg:not(.typed) .u .wv,
 #t05:not(.typed) .u,
 #t05:not(.typed) .u .wv {
-  background-size: 0% var(--ult, 0.2em);
+  background-size: 0% var(--ult, 0.2em) !important;
 }
 
 .ua {

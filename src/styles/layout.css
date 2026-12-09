@@ -147,13 +147,16 @@ body.vid7 #snd {
 #hd button {
   background: none;
   border: 0;
+  cursor: pointer;
+  padding: 0;
+  line-height: 26px;
+}
+
+#navwrap button {
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
-  cursor: pointer;
-  padding: 0;
-  line-height: 26px;
 }
 
 #snd.off .sl {
