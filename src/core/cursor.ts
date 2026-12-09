@@ -21,7 +21,11 @@ export function createCursorController(deps: CursorDeps): CursorController {
   const labelEl = qsRequired<HTMLElement>('#clab');
   const hoverBox = qsRequired<HTMLElement>('#hv');
   const hoverImg = qsRequired<HTMLImageElement>('img', hoverBox);
-  const patternSections = qsa<HTMLElement>('.pat');
+  const patternSections = qsa<HTMLElement>('.pat').map((sec) => ({
+    sec,
+    glow: sec.querySelector<HTMLElement>('.patH'),
+    hovered: false,
+  }));
 
   let pointerX = -1;
   let pointerY = -1;
@@ -54,13 +58,16 @@ export function createCursorController(deps: CursorDeps): CursorController {
   }
 
   function updatePatternGlow(x: number, y: number): void {
-    for (const sec of patternSections) {
-      const rect = sec.getBoundingClientRect();
+    for (const item of patternSections) {
+      const rect = item.sec.getBoundingClientRect();
       const inside = y >= rect.top && y <= rect.bottom;
-      sec.classList.toggle('hov', inside);
-      if (inside) {
-        sec.style.setProperty('--mx', `${x - rect.left}px`);
-        sec.style.setProperty('--my', `${y - rect.top}px`);
+      if (inside !== item.hovered) {
+        item.hovered = inside;
+        item.sec.classList.toggle('hov', inside);
+      }
+      if (inside && item.glow) {
+        item.glow.style.setProperty('--mx', `${x - rect.left}px`);
+        item.glow.style.setProperty('--my', `${y - rect.top}px`);
       }
     }
   }
@@ -249,7 +256,12 @@ export function createCursorController(deps: CursorDeps): CursorController {
       () => {
         window.clearTimeout(glowClearTimer);
         glowClearTimer = window.setTimeout(() => {
-          patternSections.forEach((sec) => sec.classList.remove('hov'));
+          patternSections.forEach((item) => {
+            if (item.hovered) {
+              item.hovered = false;
+              item.sec.classList.remove('hov');
+            }
+          });
         }, 700);
       },
       { passive: true },
