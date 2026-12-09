@@ -256,6 +256,7 @@ window.addEventListener(
       requestAnimationFrame(() => {
         scrollQueued = false;
         navigation.updateChrome();
+        c03.update(sectionProgress(sec03));
         underlineDrawer.check();
         navigation.setCurrent();
         edgeFades.update();
@@ -310,8 +311,9 @@ window.addEventListener('resize', () => {
   resizeTimer = window.setTimeout(handleResize, 150);
 });
 
-// Staggered background upgrade of lazy images 1.5s after initial load (matches original)
+// Keep ScrollTrigger coordinates in sync when full page or chapter 02 images finish loading
 window.addEventListener('load', () => {
+  ScrollTrigger.refresh();
   window.setTimeout(() => {
     qsa<HTMLImageElement>('img[loading="lazy"]').forEach((img, idx) => {
       window.setTimeout(() => {
@@ -320,6 +322,11 @@ window.addEventListener('load', () => {
     });
   }, 1500);
 });
+
+const c02El = qsRequired<HTMLElement>('#c02');
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => ScrollTrigger.refresh()).observe(c02El);
+}
 
 // Start once fonts are ready
 void document.fonts.ready.then(() => {

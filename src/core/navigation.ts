@@ -334,12 +334,17 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
     }
   }
 
+  let lastC03Inv = c03.classList.contains('inv');
   new MutationObserver(() => {
-    mfade.classList.add('slow');
+    const invNow = c03.classList.contains('inv');
+    if (invNow !== lastC03Inv) {
+      lastC03Inv = invNow;
+      mfade.classList.add('slow');
+      window.clearTimeout(mfadeSlowTimer);
+      mfadeSlowTimer = window.setTimeout(() => mfade.classList.remove('slow'), 2400);
+    }
     updateMfadeTone();
     updateBarTone();
-    window.clearTimeout(mfadeSlowTimer);
-    mfadeSlowTimer = window.setTimeout(() => mfade.classList.remove('slow'), 2400);
   }).observe(c03, { attributes: true, attributeFilter: ['class'] });
 
   function setCurrent(): void {

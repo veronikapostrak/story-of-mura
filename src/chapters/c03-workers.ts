@@ -102,15 +102,16 @@ export function initChapter03(): Chapter03Controller {
 
     const now = performance.now();
     if (stage === 0) {
-      if (
-        armed &&
-        rect.top <= 2 &&
-        (now - lastScrollTime > 160 || sectionProgress(section) >= 0.06)
-      ) {
+      const mobile = isMobile();
+      const triggerTop = mobile ? viewport.height * 0.25 : 2;
+      const settled = mobile
+        ? rect.top <= triggerTop
+        : now - lastScrollTime > 160 || sectionProgress(section) >= 0.06;
+      if (armed && rect.top <= triggerTop && settled) {
         stage = 1;
         t1Start = now;
         armed = false;
-      } else if (rect.top > 2) {
+      } else if (rect.top > triggerTop) {
         rafId = 0;
         return;
       }
@@ -172,7 +173,10 @@ export function initChapter03(): Chapter03Controller {
     if (rect.bottom < 0 || rect.top > viewport.height) return;
     const now = performance.now();
 
-    if (stage === 0) armed = rect.top <= 2;
+    if (stage === 0) {
+      const triggerTop = isMobile() ? viewport.height * 0.25 : 2;
+      armed = rect.top <= triggerTop;
+    }
     if (armed && !rafId) rafId = requestAnimationFrame(tick);
 
     if (stage === 1 && progress >= 0.14) {
