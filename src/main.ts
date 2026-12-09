@@ -17,6 +17,7 @@ import {
 import { createEdgeFades } from './core/edgeFades';
 import { createNavigation } from './core/navigation';
 import { initOrientationGuard } from './core/orientation';
+import { createSmoothScroll } from './core/smoothScroll';
 import {
   createUnderlineDrawer,
   glueUnderlinePunctuation,
@@ -79,23 +80,29 @@ const edgeFades = createEdgeFades();
 // 2. Chapters & core controllers
 const c01 = initChapter01();
 
-// Navigation and audio reference each other through lazy getters
+// Navigation, audio, cursor, and smoothScroll reference each other cleanly
 let audio!: ReturnType<typeof createAudioController>;
 let c07!: ReturnType<typeof initChapter07>;
 let cursor!: ReturnType<typeof createCursorController>;
+let scrollFrameHandler: () => void = () => {};
+
+const smoothScroll = createSmoothScroll(() => scrollFrameHandler());
+smoothScroll.setLock('loader', true);
 
 const navigation = createNavigation({
   isIntroActive: () => c01.isIntroActive(),
   onAfterJump: () => updateAll(),
   onLeaveChapter07: () => c07?.leaveSection(),
   getAudio: () => audio,
+  scrollToImmediate: (y) => smoothScroll.scrollToImmediate(y),
+  setScrollLock: (reason, locked) => smoothScroll.setLock(reason, locked),
 });
 
 audio = createAudioController(
   () => navigation.getCurrentSection().id,
   () => c07?.isUserPaused() ?? false,
 );
-initOrientationGuard(audio);
+initOrientationGuard(audio, (locked) => smoothScroll.setLock('orientation', locked));
 
 const c02 = initChapter02();
 const c03 = initChapter03();
@@ -111,12 +118,14 @@ const c08 = initChapter08();
 const c09 = initChapter09({
   onVisualChange: () => edgeFades.update(),
   onDragPointerDown: (x, y) => cursor.updateLabel(x, y),
+  getScrollY: () => smoothScroll.getScrollY(),
+  scrollToImmediate: (y) => smoothScroll.scrollToImmediate(y),
 });
 const c10 = initChapter10();
 const c11 = initChapter11();
 const c12 = initChapter12();
 const c13 = initChapter13();
-initChapter14();
+initChapter14((locked) => smoothScroll.setLock('lightbox', locked));
 
 // 3. Contextual cursor prompts & hover image preview
 const sec03 = qsRequired<HTMLElement>('#c03');
@@ -248,33 +257,42 @@ function updateAll(): void {
   }
 }
 
+function onScrollFrame(): void {
+  navigation.updateOnScroll();
+  c03.update(sectionProgress(sec03));
+  underlineDrawer.check();
+  edgeFades.update();
+
+  c02.checkTypewriter();
+  c04.checkTypewriter();
+  c05.checkTypewriter();
+  c06.checkTypewriter();
+  c08.checkTypewriter();
+  c09.checkTypewriter();
+  c10.checkTypewriter();
+
+  const ptr = cursor.getPointer();
+  if (ptr.x >= 0) {
+    cursor.updateLabel(ptr.x, ptr.y);
+    const r4 = sec04.getBoundingClientRect();
+    if (r4.bottom > 0 && r4.top < viewport.height) {
+      c04.updateHover(ptr.x, ptr.y);
+    }
+  }
+}
+
+scrollFrameHandler = onScrollFrame;
+
 let scrollQueued = false;
 window.addEventListener(
   'scroll',
   () => {
+    if (smoothScroll.isActive()) return;
     if (!scrollQueued) {
       scrollQueued = true;
       requestAnimationFrame(() => {
         scrollQueued = false;
-        navigation.updateChrome();
-        c03.update(sectionProgress(sec03));
-        underlineDrawer.check();
-        navigation.setCurrent();
-        edgeFades.update();
-
-        c02.checkTypewriter();
-        c04.checkTypewriter();
-        c05.checkTypewriter();
-        c06.checkTypewriter();
-        c08.checkTypewriter();
-        c09.checkTypewriter();
-        c10.checkTypewriter();
-
-        const ptr = cursor.getPointer();
-        if (ptr.x >= 0) {
-          cursor.updateLabel(ptr.x, ptr.y);
-          c04.updateHover(ptr.x, ptr.y);
-        }
+        onScrollFrame();
       });
     }
   },
@@ -301,8 +319,11 @@ function handleResize(): void {
   c06.resize();
   c07.resize();
   c08.resize();
+  c09.resize();
+  c11.resize();
   c12.resize();
 
+  smoothScroll.resize();
   ScrollTrigger.refresh();
   updateAll();
 }
@@ -314,6 +335,10 @@ window.addEventListener('resize', () => {
 
 // Keep ScrollTrigger coordinates in sync when full page or chapter 02 images finish loading
 window.addEventListener('load', () => {
+  if (document.documentElement.classList.contains('lock')) {
+    smoothScroll.scrollToImmediate(0);
+  }
+  smoothScroll.resize();
   ScrollTrigger.refresh();
   window.setTimeout(() => {
     qsa<HTMLImageElement>('img[loading="lazy"]').forEach((img, idx) => {
@@ -331,6 +356,7 @@ if (typeof ResizeObserver !== 'undefined') {
     const h = c02El.offsetHeight;
     if (Math.abs(h - lastC02Height) > 2) {
       lastC02Height = h;
+      smoothScroll.resize();
       ScrollTrigger.refresh();
     }
   }).observe(c02El);
@@ -341,9 +367,12 @@ void document.fonts.ready.then(() => {
   window.setTimeout(() => {
     handleResize();
     c01.startLoader(() => {
+      smoothScroll.setLock('loader', false);
+      smoothScroll.resize();
       updateAll();
       window.setTimeout(() => {
         c08.resize();
+        c11.resize();
         c12.resize();
       }, 650);
     });

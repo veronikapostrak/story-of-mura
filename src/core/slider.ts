@@ -125,6 +125,7 @@ export function bindHorizontalSlider(options: BindSliderOptions): void {
       if (isMobile() || !isEnabled()) return;
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 2) return;
       e.preventDefault();
+      e.stopPropagation();
       const now = performance.now();
       if (now - lastWheelTime < 420) return;
       wheelAcc += e.deltaX;

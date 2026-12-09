@@ -75,26 +75,34 @@ export function initChapter06(): Chapter06Controller {
     }, delayMs);
   }
 
+  const leafShades = leaves.map((leaf) => qsa<HTMLElement>('i', leaf));
+  let lastBookKey = '';
+
   function renderLeaves(flips: number[]): void {
     leaves.forEach((leaf, j) => {
       const angle = flips[j] * -180;
       leaf.style.transform = `rotateY(${angle}deg)`;
       leaf.style.zIndex = String(flips[j] > 0.5 ? 100 + j : 100 - j);
       const shade = (Math.sin(flips[j] * Math.PI) * 0.9).toFixed(3);
-      qsa<HTMLElement>('i', leaf).forEach((el) => {
+      leafShades[j].forEach((el) => {
         el.style.opacity = shade;
       });
     });
   }
 
   function updateDesktop(progress: number): void {
-    const isOpen = section.classList.contains('open6') ? progress >= 0.24 : progress >= 0.3;
-    if (isOpen !== section.classList.contains('open6')) {
+    const isOpen = section.classList.contains('open6') ? progress >= 0.2 : progress >= 0.3;
+    const stateChanged = isOpen !== section.classList.contains('open6');
+    if (stateChanged) {
       section.classList.toggle('open6', isOpen);
       window.clearTimeout(peekTimer);
       slider.set(0);
       if (isOpen) triggerPeek(700);
     }
+
+    const bookKey = `d|${slider.k.toFixed(4)}|${Math.round(slider.target)}`;
+    if (!stateChanged && bookKey === lastBookKey) return;
+    lastBookKey = bookKey;
 
     catTxt.style.opacity = '';
     catTxt.style.pointerEvents = '';
@@ -117,8 +125,9 @@ export function initChapter06(): Chapter06Controller {
       return;
     }
 
-    const isOpenMobile = section.classList.contains('m2') ? progress >= 0.44 : progress >= 0.5;
-    if (isOpenMobile !== section.classList.contains('m2')) {
+    const isOpenMobile = section.classList.contains('m2') ? progress >= 0.38 : progress >= 0.5;
+    const stateChanged = isOpenMobile !== section.classList.contains('m2');
+    if (stateChanged) {
       section.classList.toggle('m2', isOpenMobile);
       slider.set(0);
       window.clearTimeout(peekTimer);
@@ -129,6 +138,10 @@ export function initChapter06(): Chapter06Controller {
     catTxt.style.opacity = '';
     catTxt.style.pointerEvents = '';
     dimOverlay.style.opacity = String(dim * (1 - segment(progress, 0.29, 0.33)) * 0.67);
+
+    const bookKey = `m|${slider.k.toFixed(4)}|${coverScaleMobile.toFixed(3)}`;
+    if (!stateChanged && bookKey === lastBookKey) return;
+    lastBookKey = bookKey;
 
     const flips = leaves.map((_, j) => easeInOutQuad(clamp(slider.k - j)));
     const shiftX = lerp(-25, 0, flips[0]) + lerp(0, 25, flips[6]);

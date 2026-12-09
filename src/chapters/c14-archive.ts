@@ -43,7 +43,7 @@ function buildBalancedLabelOrder(): string[] {
   return ordered.map((item) => item.id);
 }
 
-export function initChapter14(): void {
+export function initChapter14(onScrollLock?: (locked: boolean) => void): void {
   const grid = qsRequired<HTMLElement>('#lg14');
   const lightbox = qsRequired<HTMLElement>('#lbx');
   const lightboxImg = qsRequired<HTMLImageElement>('img', lightbox);
@@ -90,11 +90,13 @@ export function initChapter14(): void {
     requestAnimationFrame(positionCloseButton);
     lightbox.classList.add('on');
     document.documentElement.classList.add('navlock');
+    onScrollLock?.(true);
   }
 
   function closeLightbox(): void {
     lightbox.classList.remove('on');
     document.documentElement.classList.remove('navlock');
+    onScrollLock?.(false);
   }
 
   function stepLightbox(delta: number): void {

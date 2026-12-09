@@ -1,15 +1,6 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { AudioController } from '../core/audio';
-import {
-  easeInOutQuad,
-  isMobile,
-  lerp,
-  prefersReducedMotion,
-  qsRequired,
-  sectionProgress,
-  segment,
-  viewport,
-} from '../core/dom';
+import { isMobile, prefersReducedMotion, qsRequired, segment, viewport } from '../core/dom';
 
 export interface Chapter07Controller {
   update(): void;
@@ -34,6 +25,8 @@ export function initChapter07(audio: AudioController): Chapter07Controller {
   let userPaused = prefersReducedMotion;
   let videoInView = false;
   let flashTimer = 0;
+  let lastMobileGeomKey = '';
+  let desktopStylesCleared = false;
 
   function layoutVideoBox(): void {
     if (enlarged) {
@@ -140,9 +133,34 @@ export function initChapter07(audio: AudioController): Chapter07Controller {
     flashMobilePlayIcon();
   });
 
+  function progressFromRect(rect: DOMRect): number {
+    const distance = rect.height - viewport.height;
+    return distance > 0 ? Math.min(1, Math.max(0, -rect.top / distance)) : rect.top < 0 ? 1 : 0;
+  }
+
+  function layoutMobileBox(): void {
+    const geomKey = `${viewport.width}|${viewport.height}`;
+    if (geomKey === lastMobileGeomKey) return;
+    lastMobileGeomKey = geomKey;
+
+    const bw = Math.min(viewport.width - 48, viewport.height * 0.66 * 1.327);
+    const bh = bw / 1.327;
+    const bx = (viewport.width - bw) / 2;
+    const by = Math.max(
+      viewport.height * 0.128,
+      (viewport.height - bh) / 2 - viewport.height * 0.06,
+    );
+    vbox.style.left = `${bx}px`;
+    vbox.style.top = `${by}px`;
+    vbox.style.width = `${bw}px`;
+    vbox.style.height = `${bh}px`;
+    textEl.style.top = `${by + bh + Math.max(24, viewport.height * 0.035)}px`;
+  }
+
   function updateMobile(): void {
-    const p = sectionProgress(section);
+    desktopStylesCleared = false;
     const rect = section.getBoundingClientRect();
+    const p = progressFromRect(rect);
     const inV =
       rect.top < viewport.height * 0.6 &&
       rect.bottom > viewport.height * 0.4 &&
@@ -156,24 +174,12 @@ export function initChapter07(audio: AudioController): Chapter07Controller {
     vbox.style.opacity = String(vo);
     vbox.style.pointerEvents = vo > 0.5 ? 'auto' : 'none';
 
-    const bw = Math.min(viewport.width - 48, viewport.height * 0.66 * 1.327);
-    const bh = bw / 1.327;
-    const bx = (viewport.width - bw) / 2;
-    const by = Math.max(
-      viewport.height * 0.128,
-      (viewport.height - bh) / 2 - viewport.height * 0.06,
-    );
-    const sh = easeInOutQuad(1);
-    vbox.style.left = `${lerp(0, bx, sh)}px`;
-    vbox.style.top = `${lerp(0, by, sh)}px`;
-    vbox.style.width = `${lerp(viewport.width, bw, sh)}px`;
-    vbox.style.height = `${lerp(viewport.height, bh, sh)}px`;
+    layoutMobileBox();
 
     caption.style.opacity = String(vo * (1 - segment(p, 0.9, 0.97)));
     soundBtn.style.opacity = String(vo);
     soundBtn.style.pointerEvents = vo > 0.5 ? 'auto' : 'none';
 
-    textEl.style.top = `${by + bh + Math.max(24, viewport.height * 0.035)}px`;
     textEl.classList.add('fadeup');
     textEl.classList.toggle('on', p > 0.08);
 
@@ -211,47 +217,68 @@ export function initChapter07(audio: AudioController): Chapter07Controller {
       return;
     }
 
-    const p = sectionProgress(section);
+    lastMobileGeomKey = '';
     const rect = section.getBoundingClientRect();
-    const on = p >= 0.3 && rect.top < viewport.height * 0.5 && rect.bottom > viewport.height * 0.5;
-    if (on !== videoActive) {
-      videoActive = on;
-      section.classList.toggle('v7', on);
-      if (!on && enlarged) setEnlarged(false);
+    const p = progressFromRect(rect);
+    const inCenterBand = rect.top < viewport.height * 0.5 && rect.bottom > viewport.height * 0.5;
+    const isOffscreen = rect.bottom <= 0 || rect.top >= viewport.height;
+
+    // Hysteresis on desktop (enter >= 0.30, revert < 0.20); keep .v7 while exiting downward so #h07 never flashes back
+    let nextVisualActive = videoActive;
+    if (isOffscreen) {
+      nextVisualActive = false;
+    } else if (!videoActive && p >= 0.3 && inCenterBand) {
+      nextVisualActive = true;
+    } else if (videoActive && p < 0.2) {
+      nextVisualActive = false;
+    }
+
+    if (nextVisualActive !== videoActive) {
+      videoActive = nextVisualActive;
+      section.classList.toggle('v7', videoActive);
+      if (!videoActive && enlarged) setEnlarged(false);
       layoutVideoBox();
     }
 
-    vbox.style.opacity = '';
-    vbox.style.pointerEvents = videoActive ? 'auto' : 'none';
-    caption.style.opacity = '';
-    textEl.style.opacity = '';
-    heading.style.opacity = '';
-    soundBtn.style.opacity = '';
-    soundBtn.style.pointerEvents = '';
-    document.body.classList.toggle('vid7', videoActive);
+    if (!desktopStylesCleared) {
+      desktopStylesCleared = true;
+      vbox.style.opacity = '';
+      caption.style.opacity = '';
+      textEl.style.opacity = '';
+      heading.style.opacity = '';
+      soundBtn.style.opacity = '';
+      soundBtn.style.pointerEvents = '';
+    }
 
-    if (videoActive !== videoInView) {
-      videoInView = videoActive;
-      if (videoActive) {
+    const activePlayback = videoActive && inCenterBand;
+    vbox.style.pointerEvents = activePlayback ? 'auto' : 'none';
+    if (!activePlayback && enlarged) setEnlarged(false);
+    document.body.classList.toggle('vid7', activePlayback);
+
+    if (activePlayback !== videoInView) {
+      videoInView = activePlayback;
+      if (activePlayback) {
         if (!userPaused) void adVideo.play().catch(() => {});
       } else {
         adVideo.pause();
       }
-      audio.setVideoInView(videoActive, userPaused);
+      audio.setVideoInView(activePlayback, userPaused);
     }
   }
 
   function leaveSection(): void {
-    if (videoActive || document.body.classList.contains('vid7')) {
+    const rect = section.getBoundingClientRect();
+    const exitingDownward = !isMobile() && rect.bottom > 0 && rect.top < 0;
+    if (enlarged) setEnlarged(false);
+    document.body.classList.remove('vid7');
+    if (videoInView) {
+      videoInView = false;
+      adVideo.pause();
+      audio.setVideoInView(false, userPaused);
+    }
+    if (!exitingDownward && videoActive) {
       videoActive = false;
       section.classList.remove('v7');
-      if (enlarged) setEnlarged(false);
-      document.body.classList.remove('vid7');
-      if (videoInView) {
-        videoInView = false;
-        adVideo.pause();
-        audio.setVideoInView(false, userPaused);
-      }
     }
   }
 
@@ -267,7 +294,12 @@ export function initChapter07(audio: AudioController): Chapter07Controller {
   return {
     update,
     resize: () => {
-      if (!isMobile() && videoActive) layoutVideoBox();
+      if (isMobile()) {
+        lastMobileGeomKey = '';
+        layoutMobileBox();
+      } else if (videoActive) {
+        layoutVideoBox();
+      }
     },
     leaveSection,
     isUserPaused: () => userPaused,

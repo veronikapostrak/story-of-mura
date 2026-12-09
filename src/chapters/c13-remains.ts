@@ -14,13 +14,13 @@ export function initChapter13(): Chapter13Controller {
   let activeLine = -1;
   let cycleTimer = 0;
 
-  // Mobile scroll-snap anchor points
+  // Mobile scroll-snap anchor points sized to #c13's real scrollable height (never overflowing into #c14)
   if (isMobile()) {
     document.documentElement.classList.add('snap13');
     [0.18, 0.5, 0.82].forEach((fraction) => {
       const anchor = document.createElement('div');
       anchor.className = 'snap13a';
-      anchor.style.top = `calc((400vh - 100svh) * ${fraction})`;
+      anchor.style.top = `calc((100% - 100svh) * ${fraction})`;
       section.appendChild(anchor);
     });
   }
@@ -46,15 +46,16 @@ export function initChapter13(): Chapter13Controller {
       }
     }
 
-    const active = rect.top < viewport.height * 0.4 && rect.bottom > viewport.height * 0.3;
-    if (active && !cycleTimer) {
+    const enterCycle = rect.top < viewport.height * 0.4 && rect.bottom > viewport.height * 0.3;
+    const leaveCycle = rect.bottom <= 0 || rect.top >= viewport.height;
+    if (enterCycle && !cycleTimer) {
       activeLine = 0;
       renderLines();
       cycleTimer = window.setInterval(() => {
         activeLine = (activeLine + 1) % lines.length;
         renderLines();
       }, 6000);
-    } else if (!active && cycleTimer) {
+    } else if (leaveCycle && cycleTimer) {
       window.clearInterval(cycleTimer);
       cycleTimer = 0;
       activeLine = -1;

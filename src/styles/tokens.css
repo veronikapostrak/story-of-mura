@@ -41,6 +41,15 @@ html {
   scrollbar-color: #1f1e20 #f4f2ef;
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+
 html.lock,
 html.navlock {
   overflow: hidden;

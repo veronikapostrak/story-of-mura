@@ -124,9 +124,12 @@ export function initChapter05(deps: {
     mobileRaf = requestAnimationFrame(step);
   }
 
+  let lastDesktopRenderKey = '';
+
   function updateDesktop(progress: number): void {
-    const showCoats = section.classList.contains('coats') ? progress >= 0.24 : progress >= 0.3;
-    if (showCoats !== section.classList.contains('coats')) {
+    const showCoats = section.classList.contains('coats') ? progress >= 0.2 : progress >= 0.3;
+    const stateChanged = showCoats !== section.classList.contains('coats');
+    if (stateChanged) {
       window.setTimeout(() => deps.onSectionStateChange(), 0);
       section.classList.toggle('coats', showCoats);
       introText.style.cssText = '';
@@ -139,6 +142,10 @@ export function initChapter05(deps: {
     }
 
     const k = slider.k;
+    const renderKey = `${showCoats ? 1 : 0}|${k.toFixed(4)}|${viewport.width}|${viewport.height}`;
+    if (!stateChanged && renderKey === lastDesktopRenderKey) return;
+    lastDesktopRenderKey = renderKey;
+
     const spacing = viewport.width * 0.218;
     const heightScale = viewport.height / 982;
     coats.forEach((el, idx) => {

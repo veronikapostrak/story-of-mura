@@ -12,7 +12,7 @@ import {
 } from './dom';
 
 const MOBILE_JUMP_OFFSETS: Record<string, number> = {
-  c03: 0.32,
+  c03: 0.06,
   c04: 0.1,
   c05: 0.12,
   c06: 0.05,
@@ -31,6 +31,7 @@ export interface NavigationController {
   getCurrentSectionId(): string;
   setCurrent(): void;
   updateChrome(): void;
+  updateOnScroll(): void;
   jump(id: string): void;
   setMobileMenuOpen(open: boolean): void;
 }
@@ -40,6 +41,8 @@ export interface NavigationDeps {
   onAfterJump: () => void;
   onLeaveChapter07: () => void;
   getAudio: () => AudioController;
+  scrollToImmediate: (y: number) => void;
+  setScrollLock: (reason: string, locked: boolean) => void;
 }
 
 export function createNavigation(deps: NavigationDeps): NavigationController {
@@ -53,9 +56,7 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
   const curtain = qsRequired<HTMLElement>('#curtain');
   const c01 = qsRequired<HTMLElement>('#c01');
   const c03 = qsRequired<HTMLElement>('#c03');
-  const c14 = qsRequired<HTMLElement>('#c14');
   const c15 = qsRequired<HTMLElement>('#c15');
-  const topFade = qs<HTMLElement>('#topfade');
 
   // Build desktop nav items
   const introItem = document.createElement('li');
@@ -169,6 +170,7 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
     burgerBtn.setAttribute('aria-label', open ? 'Close chapters' : 'Open chapters');
     html.classList.toggle('navlock', open);
     body.classList.toggle('mnavOpen', open);
+    deps.setScrollLock('mnav', open);
   }
 
   function jump(targetId: string): void {
@@ -189,7 +191,7 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
           ? viewport.height + 2
           : viewport.height + 0.6 * (el.offsetHeight - 2 * viewport.height);
       }
-      window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+      deps.scrollToImmediate(y);
       deps.onAfterJump();
       window.setTimeout(() => curtain.classList.remove('on'), 60);
     }, 300);
@@ -250,23 +252,29 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
   let lastEdgeBg = '';
   const isEmbeddedInner = /[?&]inner=1/.test(window.location.search) && window.parent !== window;
 
-  function updateMfadeTone(): void {
-    const fadeHeight = mfade.offsetHeight || 150;
+  function snapshotSectionRects(): DOMRect[] {
+    return sections.map((sec) => sec.getBoundingClientRect());
+  }
+
+  function updateMfadeTone(rects?: DOMRect[]): void {
+    const fadeHeight = 150;
+    const rs = rects ?? snapshotSectionRects();
     let active = sections[0];
-    for (const sec of sections) {
-      if (sec.getBoundingClientRect().top <= fadeHeight) {
-        active = sec;
+    for (let i = 0; i < sections.length; i++) {
+      if (rs[i].top <= fadeHeight) {
+        active = sections[i];
       }
     }
     mfade.classList.toggle('dk', isSectionDark(active.id));
   }
 
   let lastHtmlBg = '';
-  function updateBarTone(): void {
+  function updateBarTone(rects?: DOMRect[]): void {
+    const rs = rects ?? snapshotSectionRects();
     let active = sections[0];
-    for (const sec of sections) {
-      if (sec.getBoundingClientRect().top <= 40) {
-        active = sec;
+    for (let i = 0; i < sections.length; i++) {
+      if (rs[i].top <= 40) {
+        active = sections[i];
       }
     }
     const color = isSectionDark(active.id) ? '#1f1e20' : '#f4f2ef';
@@ -280,24 +288,28 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
     }
   }
 
-  function updateFadeBand(): void {
+  function updateFadeBand(rects?: DOMRect[]): void {
+    const rs = rects ?? snapshotSectionRects();
+    const vh = viewport.height;
     let need = false;
-    for (const sec of sections) {
-      const r = sec.getBoundingClientRect();
-      if (
-        (r.top > 1 && r.top < viewport.height - 1) ||
-        (r.bottom > 1 && r.bottom < viewport.height - 1)
-      ) {
+    let current: HTMLElement | undefined;
+    let c15Top = Infinity;
+
+    for (let i = 0; i < sections.length; i++) {
+      const r = rs[i];
+      if (!need && ((r.top > 1 && r.top < vh - 1) || (r.bottom > 1 && r.bottom < vh - 1))) {
         need = true;
-        break;
+      }
+      if (!current && r.top <= vh * 0.5 && r.bottom > vh * 0.5) {
+        current = sections[i];
+      }
+      if (sections[i] === c15) {
+        c15Top = r.top;
       }
     }
-    const current = sections.find((sec) => {
-      const r = sec.getBoundingClientRect();
-      return r.top <= viewport.height * 0.5 && r.bottom > viewport.height * 0.5;
-    });
+
     const noBand = Boolean(current && ['c10', 'c11', 'c13'].includes(current.id));
-    const nearSources = c15.getBoundingClientRect().top < 160;
+    const nearSources = c15Top < 160;
 
     if ((need || nearSources) && !noBand) {
       window.clearTimeout(fadeHideTimer);
@@ -352,8 +364,15 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
     updateBarTone();
   }).observe(c03, { attributes: true, attributeFilter: ['class'] });
 
-  function setCurrent(): void {
-    const active = getCurrentSection();
+  function setCurrent(rects?: DOMRect[]): void {
+    const rs = rects ?? snapshotSectionRects();
+    let active = sections[0];
+    const halfVh = viewport.height * 0.5;
+    for (let i = 0; i < sections.length; i++) {
+      if (rs[i].top <= halfVh) {
+        active = sections[i];
+      }
+    }
     const title =
       active.id === 'c01' && deps.isIntroActive() ? '00 Intro' : (active.dataset.title ?? '');
     setTitle(title);
@@ -385,27 +404,41 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
     }
   }
 
-  function updateChrome(): void {
-    updateFadeBand();
-    updateMfadeTone();
-    updateBarTone();
-    updateEdgeBg();
-    body.classList.toggle('covered', window.scrollY >= c01.offsetTop + viewport.height * 0.02);
-    body.classList.toggle('fadeok', window.scrollY >= c01.offsetTop + viewport.height * 0.98);
-    topFade?.classList.toggle('on', c14.getBoundingClientRect().bottom < viewport.height * 0.2);
+  function updateChrome(rects?: DOMRect[]): void {
+    const rs = rects ?? snapshotSectionRects();
+    const scrollY = window.scrollY;
+    const c01Top = c01.offsetTop;
+    const vh = viewport.height;
 
-    for (const sec of sections) {
-      const top = sec.getBoundingClientRect().top;
-      if (top < viewport.height * 0.55) {
-        sec.classList.add('in');
-      } else if (top > viewport.height * 0.98) {
-        sec.classList.remove('in');
+    updateFadeBand(rs);
+    updateMfadeTone(rs);
+    updateBarTone(rs);
+    updateEdgeBg();
+
+    body.classList.toggle('covered', scrollY >= c01Top + vh * 0.02);
+    body.classList.toggle('fadeok', scrollY >= c01Top + vh * 0.98);
+
+    // Apply .in class changes in a single write pass after all rect reads
+    for (let i = 0; i < sections.length; i++) {
+      const top = rs[i].top;
+      if (top < vh * 0.55) {
+        sections[i].classList.add('in');
+      } else if (top > vh * 0.98) {
+        sections[i].classList.remove('in');
       }
     }
   }
 
-  updateMfadeTone();
-  updateBarTone();
+  /** Batched single-snapshot update for scroll frames (avoids ~60 redundant rect reads/frame). */
+  function updateOnScroll(): void {
+    const rects = snapshotSectionRects();
+    updateChrome(rects);
+    setCurrent(rects);
+  }
+
+  const initRects = snapshotSectionRects();
+  updateMfadeTone(initRects);
+  updateBarTone(initRects);
 
   return {
     sections,
@@ -413,6 +446,7 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
     getCurrentSectionId,
     setCurrent,
     updateChrome,
+    updateOnScroll,
     jump,
     setMobileMenuOpen,
   };

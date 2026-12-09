@@ -40,6 +40,8 @@ export function initChapter10(): Chapter10Controller {
   let slideTimer = 0;
   let animStart = 0;
   let rafId = 0;
+  let finished = false;
+  let cachedHeadlineWidth = 0;
 
   function stepSlideshow(): void {
     mapImages.forEach((el, i) => el.classList.toggle('on', i === slideIdx));
@@ -70,19 +72,29 @@ export function initChapter10(): Chapter10Controller {
     label.style.opacity = '1';
   }
 
+  function stopAndReset(): void {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    animStart = 0;
+    finished = false;
+    cachedHeadlineWidth = 0;
+    setSlideshowRunning(false);
+  }
+
   function tick(now: number): void {
     const mobile = isMobile();
     const rect = section.getBoundingClientRect();
     if (rect.bottom < 0 || rect.top > viewport.height) {
-      animStart = 0;
-      rafId = 0;
-      setSlideshowRunning(false);
+      stopAndReset();
       return;
     }
 
     if (!animStart) animStart = now;
-    const elapsed = prefersReducedMotion ? MARQUEE_MS + FALL_MS : now - animStart;
-    const fw = headline.offsetWidth;
+    const elapsed = prefersReducedMotion ? MARQUEE_MS + 4200 : now - animStart;
+    if (!cachedHeadlineWidth) cachedHeadlineWidth = headline.offsetWidth;
+    const fw = cachedHeadlineWidth;
     const x0 = (window.innerWidth - viewport.width) / 2;
     const xa = mobile ? viewport.width - 24 : viewport.width + x0;
     const xb = mobile ? -fw - 48 : -fw - x0;
@@ -110,16 +122,22 @@ export function initChapter10(): Chapter10Controller {
       el.style.fill = fillRgb;
     });
 
+    if (elapsed >= MARQUEE_MS + 4200) {
+      finished = true;
+      rafId = 0;
+      return;
+    }
+
     rafId = requestAnimationFrame(tick);
   }
 
   function update(): void {
     const rect = section.getBoundingClientRect();
     textEl.classList.add('on');
-    if (!rafId) {
+    if (!rafId && !finished) {
       resetVisuals();
     }
-    if (rect.top <= 2 && rect.bottom > viewport.height * 0.3 && !rafId) {
+    if (rect.top <= 2 && rect.bottom > viewport.height * 0.3 && !rafId && !finished) {
       rafId = requestAnimationFrame(tick);
     }
   }
@@ -136,22 +154,8 @@ export function initChapter10(): Chapter10Controller {
     start: 'top bottom',
     end: 'bottom top',
     onUpdate: update,
-    onLeave: () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      animStart = 0;
-      setSlideshowRunning(false);
-    },
-    onLeaveBack: () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      animStart = 0;
-      setSlideshowRunning(false);
-    },
+    onLeave: stopAndReset,
+    onLeaveBack: stopAndReset,
   });
 
   return {

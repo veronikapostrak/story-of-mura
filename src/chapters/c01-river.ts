@@ -143,20 +143,28 @@ export function initChapter01(): Chapter01Controller {
     }
   }
 
+  let lastClipState = '';
   function clipLoader(pc: number): void {
+    if (pc <= 0) {
+      if (lastClipState !== 'none') {
+        lastClipState = 'none';
+        loader.style.clipPath = 'none';
+      }
+      return;
+    }
+    if (pc >= 1) {
+      if (lastClipState !== 'hidden') {
+        lastClipState = 'hidden';
+        loader.style.clipPath = 'inset(0 0 100% 0)';
+      }
+      return;
+    }
+
+    lastClipState = 'anim';
     const w = window.innerWidth;
     const h = viewport.height;
     cloth.setAttribute('viewBox', `0 0 ${w} ${h}`);
     clothPath.setAttribute('d', '');
-
-    if (pc <= 0) {
-      loader.style.clipPath = 'none';
-      return;
-    }
-    if (pc >= 1) {
-      loader.style.clipPath = 'inset(0 0 100% 0)';
-      return;
-    }
 
     const eased = easeOutCubic(pc);
     const y0 = (h + 60) * (1 - eased) - 30 * (1 - eased);
@@ -198,6 +206,9 @@ export function initChapter01(): Chapter01Controller {
     }
   }
 
+  let lastLoaderHidden = false;
+  let maskCleared = false;
+
   function update(): void {
     const rect = section.getBoundingClientRect();
     const scrolled = -rect.top;
@@ -208,13 +219,21 @@ export function initChapter01(): Chapter01Controller {
     ensureClothAnimation(pc);
 
     document.body.classList.toggle('rev', pc > 0.01);
-    loader.style.visibility = pc >= 1 ? 'hidden' : 'visible';
-    cloth.style.visibility = pc >= 1 ? 'hidden' : 'visible';
-    logo.style.transform = `translate(-50%, calc(-50% - ${pc * 9}vh)) scale(${1 - pc * 0.06})`;
-    hint.style.visibility = pc > 0.02 ? 'hidden' : 'visible';
+    const loaderHidden = pc >= 1;
+    if (loaderHidden !== lastLoaderHidden) {
+      lastLoaderHidden = loaderHidden;
+      loader.style.visibility = loaderHidden ? 'hidden' : 'visible';
+      cloth.style.visibility = loaderHidden ? 'hidden' : 'visible';
+    }
+    if (!loaderHidden) {
+      logo.style.transform = `translate(-50%, calc(-50% - ${pc * 9}vh)) scale(${1 - pc * 0.06})`;
+      hint.style.visibility = pc > 0.02 ? 'hidden' : 'visible';
+    }
 
     const p = clamp((scrolled - viewport.height) / (rect.height - 2 * viewport.height));
-    const introOut = p >= 0.25 || rect.bottom < viewport.height * 0.5;
+    const introOut = introActive
+      ? p >= 0.25 || rect.bottom < viewport.height * 0.5
+      : p >= 0.16 || rect.bottom < viewport.height * 0.5;
     if (introOut !== intro.classList.contains('out')) {
       intro.classList.toggle('out', introOut);
       intro.classList.toggle('gone', introOut);
@@ -222,9 +241,12 @@ export function initChapter01(): Chapter01Controller {
     introActive = !introOut;
     document.body.classList.toggle('introOn', introActive);
 
-    setRiverRunning(p >= 0.25 && rect.bottom > 0);
-    mapBox.style.webkitMaskImage = 'none';
-    mapBox.style.maskImage = 'none';
+    setRiverRunning(introOut && rect.bottom > 0);
+    if (!maskCleared) {
+      maskCleared = true;
+      mapBox.style.webkitMaskImage = 'none';
+      mapBox.style.maskImage = 'none';
+    }
   }
 
   mapBox.addEventListener('click', () => {

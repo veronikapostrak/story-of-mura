@@ -19,6 +19,7 @@ import { bindSectionTypewriter } from '../core/textEffects';
 export interface Chapter09Controller {
   slider: HorizontalSlider;
   update(progress?: number): void;
+  resize(): void;
   hasDragged(): boolean;
   resetDragged(): void;
   checkTypewriter(): void;
@@ -27,6 +28,8 @@ export interface Chapter09Controller {
 export function initChapter09(deps: {
   onVisualChange: () => void;
   onDragPointerDown: (x: number, y: number) => void;
+  getScrollY: () => number;
+  scrollToImmediate: (y: number) => void;
 }): Chapter09Controller {
   const section = qsRequired<HTMLElement>('#c09');
   const stage = qsRequired<HTMLElement>('.stage', section);
@@ -38,9 +41,11 @@ export function initChapter09(deps: {
   let captionIndex = -2;
   let captionTimer = 0;
   let mobileEntry = 0;
+  let mobileEntryTarget = 0;
   let mobileEntryRaf = 0;
   let desktopTravelPx = 0;
   let draggedGallery = false;
+  const cachedWidths: number[] = PEOPLE.map(() => 0);
 
   const images = PEOPLE.map((person, idx) => {
     const img = document.createElement('img');
@@ -54,6 +59,7 @@ export function initChapter09(deps: {
     img.style.bottom = `${person.bottomVh * 100}vh`;
 
     img.addEventListener('load', () => {
+      cachedWidths[idx] = img.offsetWidth;
       update(sectionProgress(section));
     });
     img.addEventListener('mouseenter', () => {
@@ -92,24 +98,39 @@ export function initChapter09(deps: {
     }
   }
 
+  function animateMobileEntryTo(target: number): void {
+    if (mobileEntryTarget === target && (mobileEntryRaf || mobileEntry === target)) return;
+    mobileEntryTarget = target;
+    if (mobileEntryRaf) return;
+    let last = performance.now();
+    const duration = target > mobileEntry ? 1900 : 750;
+    const tick = (now: number): void => {
+      const dt = Math.min(50, now - last);
+      last = now;
+      const step = dt / duration;
+      mobileEntry =
+        mobileEntryTarget > mobileEntry
+          ? Math.min(mobileEntryTarget, mobileEntry + step)
+          : Math.max(mobileEntryTarget, mobileEntry - step);
+      update(sectionProgress(section));
+      mobileEntryRaf = mobileEntry !== mobileEntryTarget ? requestAnimationFrame(tick) : 0;
+    };
+    mobileEntryRaf = requestAnimationFrame(tick);
+  }
+
   function advanceMobileEntry(progress: number): void {
     if (progress < 0.2) {
-      if (mobileEntryRaf) {
-        cancelAnimationFrame(mobileEntryRaf);
-        mobileEntryRaf = 0;
-      }
-      mobileEntry = 0;
-      return;
+      animateMobileEntryTo(0);
+    } else if (progress >= 0.31) {
+      animateMobileEntryTo(1);
     }
-    if (progress >= 0.31 && mobileEntry < 1 && !mobileEntryRaf) {
-      const startTime = performance.now() - mobileEntry * 1900;
-      const tick = (): void => {
-        mobileEntry = clamp((performance.now() - startTime) / 1900);
-        update(sectionProgress(section));
-        mobileEntryRaf = mobileEntry < 1 ? requestAnimationFrame(tick) : 0;
-      };
-      mobileEntryRaf = requestAnimationFrame(tick);
-    }
+  }
+
+  function measureWidths(): void {
+    images.forEach((el, i) => {
+      const w = el.offsetWidth;
+      if (w > 0) cachedWidths[i] = w;
+    });
   }
 
   function update(progress = sectionProgress(section)): void {
@@ -126,7 +147,7 @@ export function initChapter09(deps: {
 
     const count = images.length;
     const widths = images.map(
-      (el, i) => el.offsetWidth || viewport.height * PEOPLE[i].heightVh * 0.6,
+      (el, i) => cachedWidths[i] || el.offsetWidth || viewport.height * PEOPLE[i].heightVh * 0.6,
     );
     const centers: number[] = [];
     let accX = 0;
@@ -197,7 +218,7 @@ export function initChapter09(deps: {
     if (isMobile() || isTouchDevice || e.button !== 0) return;
     const p = sectionProgress(section);
     if (p < 0.07 || p > 0.98) return;
-    dragState = { x: e.clientX, y0: window.scrollY };
+    dragState = { x: e.clientX, y0: deps.getScrollY() };
     draggedGallery = true;
     section.classList.add('drag9');
     deps.onDragPointerDown(e.clientX, e.clientY);
@@ -207,7 +228,7 @@ export function initChapter09(deps: {
     if (!dragState) return;
     const travel = desktopTravelPx || viewport.width * 3;
     const scale = ((section.offsetHeight - viewport.height) * 0.69) / travel;
-    window.scrollTo(0, dragState.y0 - (e.clientX - dragState.x) * scale);
+    deps.scrollToImmediate(dragState.y0 - (e.clientX - dragState.x) * scale);
   });
 
   window.addEventListener('pointerup', () => {
@@ -243,6 +264,7 @@ export function initChapter09(deps: {
   return {
     slider,
     update,
+    resize: measureWidths,
     hasDragged: () => draggedGallery,
     resetDragged: () => {
       draggedGallery = false;
