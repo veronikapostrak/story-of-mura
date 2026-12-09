@@ -1104,6 +1104,10 @@ body.s13 #snd,body.s13 #navwrap,body.s13 #ctitle{color:#f4f2ef!important;mix-ble
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important}
   *,*::before,*::after{transition-duration:.12s!important;transition-delay:0s!important}
 }
+
+/* tag 05: bigger text (all devices) */
+#tag5{width:22vh}#tag5 .tt{width:54%;left:46%;line-height:1.12;gap:.3em;font-size:calc(22vh*.064)}
+@media (max-width:760px){#tag5{width:17svh}#tag5 .tt{font-size:calc(17svh*.064)}}
 </style>
 </head>
 <body>
@@ -1556,7 +1560,7 @@ const t05=$('#t05'),manq=$('#manq'),jks=$$('.jk'),c05=$('#c05');
 const JKF0=0;const JKF=[[-10,0,1.05],[-6,0,1],[-10,0,1],[0,8,1.1],[-6,0,1],[-15,0,1.03],[0,0,1],[0,5,1]];
 const TAGS=[['Mura Women’s Bouclé Coat (1980s)','~55,000 YUD','~€280'],['Muralist Women’s Robe Coat (1980s)','~60,000 YUD','~€305'],['Mura LeOna Women’s Belted Coat (~2005)','~65,000 SIT','~€425'],['Mura Design Women’s Classic Trench Coat / Balonar (1980s)','~42,500 YUD','~€225'],['Mura Luxury Wool, Cashmere & Angora Coat (1980s)','~102,500 YUD','~€535'],['Mura Winter Coat with Faux-Fur Collar (~2005)','~70,000 SIT','~€455'],['Mura Faux-Suede ¾ Jacket (~2005)','~47,500 SIT','~€310'],['Mura Design Classic Belted Trench Coat (~2000)','~45,000 SIT','~€380']];
 const tag5=$('#tag5');let TGX=0;let tagI=-1;
-function tagPlace(){const mw=manq.offsetWidth,mh=manq.offsetHeight,W=tag5.offsetWidth,H=W*1200/868;const nx=manq.offsetLeft,ny=manq.offsetTop+mh*.058;tag5.style.left=(nx+manq.offsetWidth*TGX-W*.994)+'px';tag5.style.top=(ny-H*.003)+'px'}
+function tagPlace(){const mw=manq.offsetWidth,mh=manq.offsetHeight,W=tag5.offsetWidth,H=W*1200/868;const nx=manq.offsetLeft,ny=manq.offsetTop+mh*.058;tag5.style.left=(nx+manq.offsetWidth*TGX-W*.994+15)+'px';tag5.style.top=(ny-H*.003)+'px'}
 function tagSet(i){if(i===tagI)return;tagI=i;tag5.classList.remove('on');clearTimeout(tagSet.t);if(i<0||!TAGS[i])return;tagSet.t=setTimeout(()=>{const [n,o,e]=TAGS[i];tag5.querySelector('.nm').textContent=n;tag5.querySelector('.pr b').textContent=o;tag5.querySelector('.eq b').textContent=e;tagPlace();tag5.classList.add('on');const sw=tag5.querySelector('.sw');sw.classList.remove('go');void sw.offsetWidth;if(!reduce)sw.classList.add('go')},reduce?0:250)}
 function u05d(p){const on=c05.classList.contains('coats')?p>=.24:p>=.3;if(on!==c05.classList.contains('coats')){setTimeout(()=>{setCurrent()},0);c05.classList.toggle('coats',on);t05.style.cssText='';manq.style.cssText='';if(on){S05.set(0);tagI=-1}}
   const k=S05.k,sp=vw*.218,f=vh/982;jks.forEach((el,i)=>{const d=i-k,[dx,dy,sc]=JKF[i]||[0,0,1];el.style.opacity='';el.style.transform=`translateX(calc(-50% + ${(d*sp+dx*f).toFixed(1)}px)) translateY(${(dy*f).toFixed(1)}px) scale(${sc})`});
