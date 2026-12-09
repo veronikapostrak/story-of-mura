@@ -315,6 +315,10 @@ body.rev #mapIn {
 }
 
 @media (max-width: 760px) {
+  #c01 .stage {
+    overflow: hidden;
+  }
+
   #logo {
     width: min(calc(var(--u) * 64), 60vh);
   }

@@ -16,6 +16,19 @@ section.ch {
 }
 
 @media (max-width: 760px) {
+  /* WebKit Bug 247130: overflow-x: clip on sticky ancestors causes iOS scroll jitter.
+     Clip inside each .stage (and non-sticky sections) instead. */
+  html:not(.lock):not(.navlock),
+  section.ch {
+    overflow-x: visible;
+  }
+
+  #c02,
+  #c14,
+  #c15 {
+    overflow-x: clip;
+  }
+
   .stage {
     height: 100svh;
   }
