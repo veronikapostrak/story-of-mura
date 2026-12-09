@@ -40,6 +40,7 @@ export function initChapter03(): Chapter03Controller {
   let lastScrollTime = 0;
   let yearShown = '';
   let yearSwapTimer = 0;
+  let lastUlStr = '0';
 
   workerPhoto.addEventListener('mouseenter', () => {
     workerPhoto.style.setProperty('--tilt', `${(Math.random() * 6 - 3).toFixed(2)}deg`);
@@ -89,6 +90,7 @@ export function initChapter03(): Chapter03Controller {
     twA.setProgress(0, 1);
     twB.setProgress(0, 0);
     textB.style.pointerEvents = 'none';
+    lastUlStr = '0';
     factoryOpenSpan.style.setProperty('--ul', '0');
   }
 
@@ -143,8 +145,13 @@ export function initChapter03(): Chapter03Controller {
         prefersReducedMotion ? 1 : (now - t1Start - 700) / Math.max(1, twA.durationMs),
         1,
       );
-    } else {
+    } else if (textA.style.opacity !== '0') {
       textA.style.opacity = '0';
+    }
+
+    let stageDone = false;
+    if (stage === 1) {
+      stageDone = !pendingStage2 && twA.count >= twA.chars.length;
     }
 
     if (stage === 2) {
@@ -152,17 +159,31 @@ export function initChapter03(): Chapter03Controller {
         prefersReducedMotion ? 1 : (now - t2Start - 500) / Math.max(1, twB.durationMs),
         1,
       );
-      textB.style.pointerEvents = 'auto';
+      if (textB.style.pointerEvents !== 'auto') textB.style.pointerEvents = 'auto';
       const ul = prefersReducedMotion
         ? 1
         : easeInOutQuad(clamp((now - (t2Start + 500 + fsoEndIndex * CHAR_MS)) / 900));
-      factoryOpenSpan.style.setProperty('--ul', ul.toFixed(3));
+      const ulStr = ul.toFixed(3);
+      if (ulStr !== lastUlStr) {
+        lastUlStr = ulStr;
+        factoryOpenSpan.style.setProperty('--ul', ulStr);
+      }
       section.classList.toggle('inv', ul >= 1);
+      stageDone =
+        twB.count >= twB.chars.length && ul >= 1 && (prefersReducedMotion || now - t2Start > 350);
     } else {
       twB.setProgress(0, 0);
-      textB.style.pointerEvents = 'none';
-      factoryOpenSpan.style.setProperty('--ul', '0');
+      if (textB.style.pointerEvents !== 'none') textB.style.pointerEvents = 'none';
+      if (lastUlStr !== '0') {
+        lastUlStr = '0';
+        factoryOpenSpan.style.setProperty('--ul', '0');
+      }
       section.classList.remove('inv');
+    }
+
+    if (stageDone) {
+      rafId = 0;
+      return;
     }
 
     rafId = requestAnimationFrame(tick);
@@ -170,7 +191,16 @@ export function initChapter03(): Chapter03Controller {
 
   function update(progress: number): void {
     const rect = section.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > viewport.height) return;
+    if (rect.bottom < 0 || rect.top > viewport.height) {
+      if (stage !== 0 || armed) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        reset();
+      }
+      return;
+    }
     const now = performance.now();
 
     if (stage === 0) {
@@ -179,16 +209,19 @@ export function initChapter03(): Chapter03Controller {
     }
     if (armed && !rafId) rafId = requestAnimationFrame(tick);
 
+    let needsTick = false;
     if (stage === 1 && progress >= 0.14) {
+      if (!pendingStage2) needsTick = true;
       pendingStage2 = true;
     } else if (progress < 0.08) {
       pendingStage2 = false;
       if (stage === 2) {
         stage = 1;
         t1Start = now - 1e5;
+        needsTick = true;
       }
     }
-    if (!rafId && stage !== 0) {
+    if (!rafId && needsTick) {
       rafId = requestAnimationFrame(tick);
     }
   }

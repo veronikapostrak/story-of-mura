@@ -225,11 +225,22 @@ export function createCursorController(deps: CursorDeps): CursorController {
     window.addEventListener('scroll', hideHover, { passive: true });
 
     let glowClearTimer = 0;
+    let touchGlowQueued = false;
+    let touchGlowX = 0;
+    let touchGlowY = 0;
     const handleTouchGlow = (e: TouchEvent): void => {
       const touch = e.touches[0];
       if (!touch) return;
       window.clearTimeout(glowClearTimer);
-      updatePatternGlow(touch.clientX, touch.clientY);
+      touchGlowX = touch.clientX;
+      touchGlowY = touch.clientY;
+      if (!touchGlowQueued) {
+        touchGlowQueued = true;
+        requestAnimationFrame(() => {
+          touchGlowQueued = false;
+          updatePatternGlow(touchGlowX, touchGlowY);
+        });
+      }
     };
     window.addEventListener('touchstart', handleTouchGlow, { passive: true });
     window.addEventListener('touchmove', handleTouchGlow, { passive: true });

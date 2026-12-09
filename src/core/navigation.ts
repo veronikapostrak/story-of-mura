@@ -261,6 +261,7 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
     mfade.classList.toggle('dk', isSectionDark(active.id));
   }
 
+  let lastHtmlBg = '';
   function updateBarTone(): void {
     let active = sections[0];
     for (const sec of sections) {
@@ -272,7 +273,11 @@ export function createNavigation(deps: NavigationDeps): NavigationController {
     if (themeColorMeta && themeColorMeta.content !== color) {
       themeColorMeta.content = color;
     }
-    html.style.backgroundColor = isMobile() ? color : '';
+    const nextHtmlBg = isMobile() ? color : '';
+    if (nextHtmlBg !== lastHtmlBg) {
+      lastHtmlBg = nextHtmlBg;
+      html.style.backgroundColor = nextHtmlBg;
+    }
   }
 
   function updateFadeBand(): void {

@@ -17,6 +17,7 @@
 
 #c03 .stage {
   overflow: visible;
+  transform: translate3d(0, 0, 0);
 }
 
 #yr3 {
@@ -70,7 +71,9 @@
   width: var(--ww, calc(var(--u) * 40));
   z-index: 2;
   opacity: 0;
-  transform: translate(-50%, 40px) rotate(2.5deg);
+  transform: translate3d(-50%, 40px, 0) rotate(2.5deg);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
   transition:
     opacity 1s ease,
     transform 1.3s cubic-bezier(0.2, 0.75, 0.25, 1);
@@ -79,7 +82,7 @@
 
 #wk3.on {
   opacity: 1;
-  transform: translate(-50%, 0) rotate(2.5deg);
+  transform: translate3d(-50%, 0, 0) rotate(2.5deg);
   pointer-events: auto;
 }
 
@@ -90,7 +93,9 @@
   width: var(--pw, calc(var(--u) * 40));
   z-index: 2;
   opacity: 0;
-  transform: translate(-50%, 40px) rotate(-2.5deg);
+  transform: translate3d(-50%, 40px, 0) rotate(-2.5deg);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
   transition:
     opacity 1s ease,
     transform 1.3s cubic-bezier(0.2, 0.75, 0.25, 1);
@@ -99,7 +104,7 @@
 
 #pr3.on {
   opacity: 1;
-  transform: translate(-50%, 0) rotate(-2.5deg);
+  transform: translate3d(-50%, 0, 0) rotate(-2.5deg);
   pointer-events: auto;
 }
 
