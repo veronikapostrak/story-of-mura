@@ -27,6 +27,10 @@ section.ch {
   background: var(--bg);
 }
 
+.pat.dk {
+  background: var(--dark);
+}
+
 .patG,
 .patP,
 .patH {
