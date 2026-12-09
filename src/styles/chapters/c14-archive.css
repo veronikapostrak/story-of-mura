@@ -259,8 +259,8 @@
   }
 
   #lbx .ar.x {
-    top: var(--xo, 10px);
-    right: var(--xo, 10px);
+    top: var(--xo, 32px);
+    right: var(--xo, 32px);
     width: 36px;
     height: 36px;
   }

@@ -15,6 +15,7 @@ export interface Chapter07Controller {
   update(): void;
   resize(): void;
   leaveSection(): void;
+  isUserPaused(): boolean;
 }
 
 export function initChapter07(audio: AudioController): Chapter07Controller {
@@ -118,6 +119,10 @@ export function initChapter07(audio: AudioController): Chapter07Controller {
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && enlarged) setEnlarged(false);
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isMobile() && videoActive) layoutVideoBox();
   });
 
   vbox.addEventListener('click', (e) => {
@@ -262,8 +267,9 @@ export function initChapter07(audio: AudioController): Chapter07Controller {
   return {
     update,
     resize: () => {
-      if (!isMobile()) layoutVideoBox();
+      if (!isMobile() && videoActive) layoutVideoBox();
     },
     leaveSection,
+    isUserPaused: () => userPaused,
   };
 }

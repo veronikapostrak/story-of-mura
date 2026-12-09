@@ -23,7 +23,10 @@ export interface AudioController {
   resume(): void;
 }
 
-export function createAudioController(getCurrentSectionId: () => string | null): AudioController {
+export function createAudioController(
+  getCurrentSectionId: () => string | null,
+  isVideoUserPaused: () => boolean,
+): AudioController {
   const soundButton = qsRequired<HTMLButtonElement>('#snd');
   const adVideo = qsRequired<HTMLVideoElement>('#ad');
   const videoSoundButton = qsRequired<HTMLButtonElement>('#vbtn');
@@ -183,7 +186,7 @@ export function createAudioController(getCurrentSectionId: () => string | null):
     currentTrack = wanted;
   }
 
-  function setVideoAudio(on: boolean, isUserPaused = false): void {
+  function setVideoAudio(on: boolean, isUserPaused = isVideoUserPaused()): void {
     if (on && (isTouchDevice || isMobile())) {
       ensureVideoGain();
     }

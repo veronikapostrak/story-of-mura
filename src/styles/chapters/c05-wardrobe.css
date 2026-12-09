@@ -196,17 +196,17 @@
   }
 
   #manq {
-    opacity: 1;
-    transform: translateX(-50%);
+    opacity: 1 !important;
+    transform: translateX(-50%) !important;
   }
 
   #c05 .jk {
-    opacity: 1;
+    opacity: 1 !important;
     transition: opacity 0.35s ease;
   }
 
   #c05:not(.coats) .jk {
-    opacity: 0;
+    opacity: 0 !important;
   }
 }
 
@@ -247,11 +247,9 @@
 
   #t05::after {
     content: 'Hold the underlined words';
-    display: block;
     margin-top: 24px;
     font-size: 14px;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--ink);
     opacity: 0.6;
   }

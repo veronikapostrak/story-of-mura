@@ -37,6 +37,7 @@ export function initChapter05(deps: {
   const section = qsRequired<HTMLElement>('#c05');
   const stage = qsRequired<HTMLElement>('.stage', section);
   const introText = qsRequired<HTMLElement>('#t05');
+  const wrapEl = qsRequired<HTMLElement>('#wr5');
   const mannequin = qsRequired<HTMLElement>('#manq');
   const coats = qsa<HTMLImageElement>('.jk', section);
   const tagEl = qsRequired<HTMLElement>('#tag5');
@@ -55,6 +56,7 @@ export function initChapter05(deps: {
   let draggedCoat = false;
 
   coats.forEach((img) => img.addEventListener('dragstart', (e) => e.preventDefault()));
+  wrapEl.addEventListener('transitionend', () => deps.onVisualChange());
 
   window.addEventListener(
     'pointerdown',
@@ -132,6 +134,7 @@ export function initChapter05(deps: {
       if (showCoats) {
         slider.set(0);
         currentTagIdx = -1;
+        window.setTimeout(() => deps.onVisualChange(), 450);
       }
     }
 

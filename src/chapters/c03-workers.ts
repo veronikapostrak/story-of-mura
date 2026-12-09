@@ -8,7 +8,7 @@ import {
   sectionProgress,
   viewport,
 } from '../core/dom';
-import { createTypewriter } from '../core/textEffects';
+import { CHAR_MS, createTypewriter } from '../core/textEffects';
 
 export interface Chapter03Controller {
   getStage(): number;
@@ -154,7 +154,7 @@ export function initChapter03(): Chapter03Controller {
       textB.style.pointerEvents = 'auto';
       const ul = prefersReducedMotion
         ? 1
-        : easeInOutQuad(clamp((now - (t2Start + 500 + fsoEndIndex * 10)) / 900));
+        : easeInOutQuad(clamp((now - (t2Start + 500 + fsoEndIndex * CHAR_MS)) / 900));
       factoryOpenSpan.style.setProperty('--ul', ul.toFixed(3));
       section.classList.toggle('inv', ul >= 1);
     } else {
@@ -215,23 +215,9 @@ export function initChapter03(): Chapter03Controller {
 
   ScrollTrigger.create({
     trigger: section,
-    start: 'top top',
-    end: 'bottom bottom',
-    onUpdate: (self) => update(self.progress),
-    onLeave: () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      reset();
-    },
-    onLeaveBack: () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      reset();
-    },
+    start: 'top bottom',
+    end: 'bottom top',
+    onUpdate: () => update(sectionProgress(section)),
   });
 
   return {

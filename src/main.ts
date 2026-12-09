@@ -90,7 +90,10 @@ const navigation = createNavigation({
   getAudio: () => audio,
 });
 
-audio = createAudioController(() => navigation.getCurrentSection().id);
+audio = createAudioController(
+  () => navigation.getCurrentSection().id,
+  () => c07?.isUserPaused() ?? false,
+);
 initOrientationGuard(audio);
 
 const c02 = initChapter02();
@@ -305,6 +308,17 @@ function handleResize(): void {
 window.addEventListener('resize', () => {
   window.clearTimeout(resizeTimer);
   resizeTimer = window.setTimeout(handleResize, 150);
+});
+
+// Staggered background upgrade of lazy images 1.5s after initial load (matches original)
+window.addEventListener('load', () => {
+  window.setTimeout(() => {
+    qsa<HTMLImageElement>('img[loading="lazy"]').forEach((img, idx) => {
+      window.setTimeout(() => {
+        img.loading = 'eager';
+      }, idx * 60);
+    });
+  }, 1500);
 });
 
 // Start once fonts are ready

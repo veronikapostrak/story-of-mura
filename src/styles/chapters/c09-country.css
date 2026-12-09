@@ -120,11 +120,9 @@
 
   #t09::after {
     content: 'Hold the underlined words';
-    display: block;
     margin-top: 24px;
     font-size: 14px;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--ink);
     opacity: 0.6;
   }

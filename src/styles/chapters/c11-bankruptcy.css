@@ -74,4 +74,9 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
+
+  #c11 .capb {
+    color: #f4f2ef;
+    mix-blend-mode: normal;
+  }
 }

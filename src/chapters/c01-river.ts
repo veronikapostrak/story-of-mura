@@ -241,7 +241,7 @@ export function initChapter01(): Chapter01Controller {
     onLeave: () => setRiverRunning(false),
   });
 
-  // GSAP-powered loader SVG draw-in + unlock
+  // GSAP-powered loader SVG draw-in + 5s idle replay loop + unlock
   function animateLogoOnce(): Promise<void> {
     const wdRect = qsRequired<SVGRectElement>('#wdR');
     const ovPath = qsRequired<SVGPathElement>('#ovR');
@@ -255,13 +255,23 @@ export function initChapter01(): Chapter01Controller {
 
     return new Promise((resolve) => {
       const state = { w: 0, dash: 0 };
-      const ring = qs<SVGPathElement>('#logo svg path[mask]');
+      const ring =
+        qs<SVGPathElement>('#logo svg path[mask]') ?? qs<SVGPathElement>('#logo svg [data-mk]');
+      if (ring && !ring.getAttribute('mask') && ring.dataset.mk) {
+        ring.setAttribute('mask', ring.dataset.mk);
+      }
+      ovPath.style.visibility = 'hidden';
+      ovPath.style.strokeDasharray = '0 99999';
+      wdRect.setAttribute('width', '0');
+
       const ringLen = ovPath.getTotalLength();
 
       const tl = gsap.timeline({
         onComplete: () => {
           if (ring) {
-            ring.dataset.mk = ring.getAttribute('mask') ?? '';
+            if (!ring.dataset.mk) {
+              ring.dataset.mk = ring.getAttribute('mask') ?? '';
+            }
             ring.removeAttribute('mask');
           }
           resolve();
@@ -290,6 +300,17 @@ export function initChapter01(): Chapter01Controller {
     });
   }
 
+  function scheduleReplay(): void {
+    if (prefersReducedMotion) return;
+    window.setTimeout(() => {
+      if (window.scrollY > 2) {
+        scheduleReplay();
+        return;
+      }
+      void animateLogoOnce().then(scheduleReplay);
+    }, 5000);
+  }
+
   function startLoader(onReady: () => void): void {
     const loaded = new Promise<void>((resolve) => {
       if (document.readyState === 'complete') resolve();
@@ -302,6 +323,7 @@ export function initChapter01(): Chapter01Controller {
       document.documentElement.classList.remove('lock');
       hint.classList.add('on');
       onReady();
+      scheduleReplay();
     });
   }
 

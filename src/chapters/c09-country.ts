@@ -53,6 +53,9 @@ export function initChapter09(deps: {
     img.style.setProperty('--ph', `${person.heightVh * 100}vh`);
     img.style.bottom = `${person.bottomVh * 100}vh`;
 
+    img.addEventListener('load', () => {
+      update(sectionProgress(section));
+    });
     img.addEventListener('mouseenter', () => {
       if (isTouchDevice || isMobile()) return;
       hoveredIndex = idx;
@@ -110,6 +113,17 @@ export function initChapter09(deps: {
   }
 
   function update(progress = sectionProgress(section)): void {
+    const mobile = isMobile();
+    if (
+      mobile &&
+      section.getBoundingClientRect().top > viewport.height &&
+      (slider.k || slider.target) &&
+      !slider.isDragging
+    ) {
+      slider.set(0);
+      slider.settledAt = 0;
+    }
+
     const count = images.length;
     const widths = images.map(
       (el, i) => el.offsetWidth || viewport.height * PEOPLE[i].heightVh * 0.6,
@@ -127,7 +141,6 @@ export function initChapter09(deps: {
     }
 
     const totalSpan = centers[count - 1];
-    const mobile = isMobile();
     const t = segment(progress, mobile ? 0.28 : 0.08, 0.97);
     const startOffset = viewport.width + widths[0] / 2;
     const endOffset = viewport.width / 2 - totalSpan - viewport.width * 0.05;
@@ -222,9 +235,9 @@ export function initChapter09(deps: {
 
   ScrollTrigger.create({
     trigger: section,
-    start: 'top top',
-    end: 'bottom bottom',
-    onUpdate: (self) => update(self.progress),
+    start: 'top bottom',
+    end: 'bottom top',
+    onUpdate: () => update(sectionProgress(section)),
   });
 
   return {

@@ -151,6 +151,7 @@ body.vid7 #snd {
 #hd button {
   background: none;
   border: 0;
+  font-family: inherit;
   cursor: pointer;
   padding: 0;
   line-height: 26px;
@@ -159,6 +160,7 @@ body.vid7 #snd {
 #navwrap button {
   color: inherit;
   font: inherit;
+  line-height: 26px;
   letter-spacing: inherit;
   text-transform: inherit;
 }
@@ -537,13 +539,6 @@ body.big7 #mfade {
 
   #mfade {
     height: 136px;
-    -webkit-mask-image: none;
-    mask-image: none;
-    background: linear-gradient(rgba(244, 242, 239, 1) 55%, rgba(244, 242, 239, 0));
-  }
-
-  #mfade.dk {
-    background: linear-gradient(rgba(31, 30, 32, 1) 55%, rgba(31, 30, 32, 0));
   }
 }
 
@@ -642,12 +637,6 @@ body.big7 #mfade {
   width: auto;
 }
 
-@media (min-width: 761px) {
-  #hv img {
-    height: calc(clamp(230px, calc(var(--u) * 20.1), 345px) * var(--hvs, 1));
-  }
-}
-
 @media (hover: none), (pointer: coarse) {
   #cursor,
   #clab {
@@ -677,6 +666,12 @@ body.big7 #mfade {
 
   #hv img {
     height: 200px;
+  }
+}
+
+@media (min-width: 761px) {
+  #hv img {
+    height: calc(clamp(230px, calc(var(--u) * 20.1), 345px) * var(--hvs, 1));
   }
 }
 

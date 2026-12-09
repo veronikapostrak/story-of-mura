@@ -362,7 +362,6 @@ body.rev #mapIn {
     top: calc(50% - var(--mw) * 0.4 - 24px);
     font-size: 80px;
     padding-right: 0.15em;
-    transform: translate(calc(var(--u) * 100 - 24px), -100%);
   }
 
   @keyframes rtl {

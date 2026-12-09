@@ -1,6 +1,11 @@
 import { clamp, effectiveOpacity, prefersReducedMotion, qs, qsa, viewport } from './dom';
 
-const CHAR_MS = 10;
+/** Milliseconds per typed (visible) character. */
+export const CHAR_MS = 10;
+
+/** Whitespace that CSS `white-space: normal` collapses (NBSP / thin spaces are preserved). */
+const COLLAPSIBLE_WS = /^[ \t\n\r\f]$/;
+const COLLAPSIBLE_WS_RUN = /[ \t\n\r\f]+/g;
 
 export interface Typewriter {
   el: HTMLElement;
@@ -42,7 +47,8 @@ export function wrapWaveWords(): void {
           text.split(/(\s+)/).forEach((part) => {
             if (!part) return;
             if (/^\s+$/.test(part)) {
-              frag.appendChild(document.createTextNode(part));
+              // Formatter newlines/indentation render as one space; keep the DOM equally compact.
+              frag.appendChild(document.createTextNode(part.replace(COLLAPSIBLE_WS_RUN, ' ')));
               return;
             }
             const span = document.createElement('span');
@@ -94,26 +100,78 @@ export function prepareUnderlineWordDelays(): void {
   });
 }
 
+/**
+ * Collapses whitespace across the ordered text-node contents of a typewritten element exactly as
+ * CSS `white-space: normal` renders it: runs collapse to a single space (also across inline element
+ * boundaries), and leading/trailing whitespace of the block — or around a `<br>` (`null`) — is
+ * dropped. Without this, pretty-printed HTML (newline + indentation) would be "typed" one invisible
+ * character at a time, producing visible pauses mid-sentence.
+ */
+export function collapseTypewriterSegments(segments: readonly (string | null)[]): string[] {
+  const out: string[] = segments.map(() => '');
+  let prevSpace = true; // start of block: leading whitespace is never rendered
+  let lastSpaceAt = -1; // segment index holding a pending (possibly trailing) space
+
+  const dropPendingSpace = (): void => {
+    if (lastSpaceAt >= 0) out[lastSpaceAt] = out[lastSpaceAt].slice(0, -1);
+    lastSpaceAt = -1;
+  };
+
+  segments.forEach((segment, i) => {
+    if (segment === null) {
+      dropPendingSpace();
+      prevSpace = true;
+      return;
+    }
+    let text = '';
+    for (const ch of segment) {
+      if (COLLAPSIBLE_WS.test(ch)) {
+        if (prevSpace) continue;
+        text += ' ';
+        prevSpace = true;
+        lastSpaceAt = i;
+      } else {
+        text += ch;
+        prevSpace = false;
+        lastSpaceAt = -1;
+      }
+    }
+    out[i] = text;
+  });
+  dropPendingSpace();
+  return out;
+}
+
 export function createTypewriter(el: HTMLElement): Typewriter {
   const chars: HTMLSpanElement[] = [];
-  const walk = (node: Node): void => {
+  const nodes: (Text | null)[] = [];
+  const collect = (node: Node): void => {
     Array.from(node.childNodes).forEach((child) => {
       if (child.nodeType === Node.TEXT_NODE) {
-        const frag = document.createDocumentFragment();
-        for (const ch of child.textContent ?? '') {
-          const span = document.createElement('span');
-          span.className = 'tc';
-          span.textContent = ch;
-          frag.appendChild(span);
-          chars.push(span);
-        }
-        (child as ChildNode).replaceWith(frag);
+        nodes.push(child as Text);
       } else if (child.nodeType === Node.ELEMENT_NODE) {
-        walk(child);
+        if ((child as Element).tagName === 'BR') nodes.push(null);
+        else collect(child);
       }
     });
   };
-  walk(el);
+  collect(el);
+
+  const collapsed = collapseTypewriterSegments(
+    nodes.map((n) => (n ? (n.textContent ?? '') : null)),
+  );
+  nodes.forEach((node, i) => {
+    if (!node) return;
+    const frag = document.createDocumentFragment();
+    for (const ch of collapsed[i]) {
+      const span = document.createElement('span');
+      span.className = 'tc';
+      span.textContent = ch;
+      frag.appendChild(span);
+      chars.push(span);
+    }
+    node.replaceWith(frag);
+  });
 
   const tw: Typewriter = {
     el,
