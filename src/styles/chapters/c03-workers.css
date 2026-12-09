@@ -17,7 +17,6 @@
 
 #c03 .stage {
   overflow: visible;
-  transform: translate3d(0, 0, 0);
 }
 
 #yr3 {
@@ -140,6 +139,10 @@
 }
 
 @media (max-width: 760px) {
+  #c03 .stage {
+    overflow: hidden;
+  }
+
   #yr3 {
     right: auto;
     left: 24px;

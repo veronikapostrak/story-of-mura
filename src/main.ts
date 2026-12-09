@@ -41,6 +41,7 @@ import { initChapter13 } from './chapters/c13-remains';
 import { initChapter14 } from './chapters/c14-archive';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 // Reset scroll position on entry & back/forward cache restore
 try {
@@ -325,7 +326,14 @@ window.addEventListener('load', () => {
 
 const c02El = qsRequired<HTMLElement>('#c02');
 if (typeof ResizeObserver !== 'undefined') {
-  new ResizeObserver(() => ScrollTrigger.refresh()).observe(c02El);
+  let lastC02Height = c02El.offsetHeight;
+  new ResizeObserver(() => {
+    const h = c02El.offsetHeight;
+    if (Math.abs(h - lastC02Height) > 2) {
+      lastC02Height = h;
+      ScrollTrigger.refresh();
+    }
+  }).observe(c02El);
 }
 
 // Start once fonts are ready

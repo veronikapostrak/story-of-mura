@@ -1,4 +1,3 @@
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   clamp,
   easeInOutQuad,
@@ -249,13 +248,6 @@ export function initChapter03(): Chapter03Controller {
   }
 
   reset();
-
-  ScrollTrigger.create({
-    trigger: section,
-    start: 'top bottom',
-    end: 'bottom top',
-    onUpdate: () => update(sectionProgress(section)),
-  });
 
   return {
     getStage: () => stage,
