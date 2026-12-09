@@ -1106,8 +1106,8 @@ body.s13 #snd,body.s13 #navwrap,body.s13 #ctitle{color:#f4f2ef!important;mix-ble
 }
 
 /* tag 05: bigger text (all devices) */
-#tag5{width:22vh}#tag5 .tt{width:54%;left:46%;line-height:1.12;gap:.3em;font-size:calc(22vh*.064)}
-@media (max-width:760px){#tag5{width:17svh}#tag5 .tt{font-size:calc(17svh*.064)}}
+#tag5{width:22vh}#tag5 .tt{width:46%;left:46%;line-height:1.12;gap:.75em;font-size:calc(22vh*.058)}
+@media (max-width:760px){#tag5{width:17svh}#tag5 .tt{font-size:calc(17svh*.058)}}
 </style>
 </head>
 <body>
@@ -1569,7 +1569,7 @@ function u05d(p){const on=c05.classList.contains('coats')?p>=.24:p>=.3;if(on!==c
 const JKM=[[-7,0,1.05],[-4,0,1],[-4,0,1],[-4,0,1.1],[-6,0,1],[-13,0,1.03],[4,0,1],[0,4,1]];
 let m5=0,m5t=0,m5r=0;function m5go(t){m5t=t;if(m5r)return;let last=performance.now();const f=n=>{const dt=n-last;last=n;const st=reduce?1:dt/850;m5=m5t>m5?Math.min(m5t,m5+st):Math.max(m5t,m5-st);u05(prog(c05));m5r=m5!==m5t?requestAnimationFrame(f):0};m5r=requestAnimationFrame(f)}
 function u05(p){if(!M()){u05d(p);return}
-  const on=c05.classList.contains('m2')?(p>=.22||S05.drag):p>=.34;if(on!==c05.classList.contains('m2')){c05.classList.toggle('m2',on);c05.classList.toggle('coats',on);if(on){S05.set(0);t05.classList.add('typed')}tagI=-1;m5go(on?1:0)}
+  const on=c05.classList.contains('m2')?(p>=.22||S05.drag):p>=.34;if(on!==c05.classList.contains('m2')){c05.classList.toggle('m2',on);c05.classList.toggle('coats',on);if(on){S05.set(0);t05.classList.add('typed')}tagI=-9;m5go(on?1:0)}
   const fo=cl(m5*2.2);t05.style.opacity=1-fo;t05.style.transform=`translate(-50%,calc(-50% - ${fo*24}px))`;t05.style.pointerEvents=fo>.5?'none':'auto';
   const m=eOut(cl((m5-.25)/.75));manq.style.opacity=m;manq.style.transform=`translateX(-50%) translateY(${(1-m)*40}vh)`;
   const k=lerp(-1,S05.k,ease(cl((m5-.3)/.7))),sp=sp05();
@@ -1736,7 +1736,7 @@ const allSecs=$$('section.ch');
 function toneAt(x,y,skip){const els=document.elementsFromPoint(x,y);const t=els.find(e=>!e.closest('#hd')&&e.id!=='cursor');if(!t)return 'light';if(/^(IMG|VIDEO|CANVAS)$/.test(t.tagName)||t.closest('#mapBox,.pf,.card,#wk3,#pr3,#book,#vbox,.fig,.bag,#pr,#labs,#manq'))return 'neg';return isDark(t)?'dark':'light'}
 function setTone(el,tn){el.classList.toggle('tone-dark',tn==='dark');el.classList.toggle('tone-neg',tn==='neg')}
 function headerTone(){return;[$('#snd'),$('#navwrap')].forEach(el=>{const r=el.getBoundingClientRect();if(!r.width)return;setTone(el,toneAt(Math.min(r.left+Math.min(r.width,60)/2+ (el.id==='navwrap'?r.width/2-30:0),vw-2),Math.min(r.top+10,vh-2)))})}
-function fadeCheck(){let need=false;for(const x of secs){const r=x.getBoundingClientRect();if((r.top>1&&r.top<vh-1)||(r.bottom>1&&r.bottom<vh-1)){need=true;break}}const cur=secs.find(x=>{const r=x.getBoundingClientRect();return r.top<=vh*.5&&r.bottom>vh*.5});const noBand=cur&&['c10','c11','c13'].includes(cur.id);if(need&&!noBand){clearTimeout(fadeCheck.t);fadeCheck.t=0;body.classList.remove('fadehide')}else if(!body.classList.contains('fadehide')&&!fadeCheck.t){fadeCheck.t=setTimeout(()=>{fadeCheck.t=0;body.classList.add('fadehide')},noBand?0:500)}}
+function fadeCheck(){let need=false;for(const x of secs){const r=x.getBoundingClientRect();if((r.top>1&&r.top<vh-1)||(r.bottom>1&&r.bottom<vh-1)){need=true;break}}const cur=secs.find(x=>{const r=x.getBoundingClientRect();return r.top<=vh*.5&&r.bottom>vh*.5});const noBand=cur&&['c10','c11','c13'].includes(cur.id);const keep15=document.getElementById('c15').getBoundingClientRect().top<160;if((need||keep15)&&!noBand){clearTimeout(fadeCheck.t);fadeCheck.t=0;body.classList.remove('fadehide')}else if(!body.classList.contains('fadehide')&&!fadeCheck.t){fadeCheck.t=setTimeout(()=>{fadeCheck.t=0;body.classList.add('fadehide')},noBand?0:500)}}
 function update(){fadeCheck();body.classList.toggle('covered',scrollY>=c01.offsetTop+vh*.02);body.classList.toggle('fadeok',scrollY>=c01.offsetTop+vh*.98);edgeBg();requestAnimationFrame(headerTone);
   for(const [el,fn,raw] of handlers){const r=el.getBoundingClientRect();if(r.bottom>-vh*.3&&r.top<vh*1.3){raw?fn():fn(prog(el))}}
   if(introOn&&c01.getBoundingClientRect().bottom<vh*.5){intro.classList.add('out','gone');introOn=false;body.classList.remove('introOn')}
