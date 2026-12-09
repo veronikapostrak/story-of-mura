@@ -1,0 +1,130 @@
+#c02 {
+  height: auto;
+  padding: max(280px, calc(var(--u) * 18.5)) 0;
+}
+
+#g02 {
+  display: grid;
+  max-width: 1920px;
+  margin-inline: auto;
+  grid-template-columns:
+    calc(var(--u) * 11.4)
+    calc(var(--u) * 35.6)
+    calc(var(--u) * 6)
+    max(calc(var(--u) * 26), 390px);
+  align-items: start;
+}
+
+#ph02 {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: max(70px, calc(var(--u) * 6.5));
+}
+
+.pf {
+  transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.pf img {
+  width: 100%;
+  height: auto;
+  object-fit: fill;
+  transform: none;
+}
+
+#ph02 .pf {
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 0.9s ease,
+    transform 1s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+#ph02 .pf.in {
+  opacity: 1;
+  transform: none;
+}
+
+#ph02 .pf.in:hover {
+  transform: scale(1.04) rotate(2deg);
+}
+
+#tx02w {
+  grid-column: 4;
+  align-self: stretch;
+}
+
+#tx02 {
+  position: sticky;
+  top: 30vh;
+  opacity: 0;
+  transition: opacity 1.1s ease 0.1s;
+}
+
+.in #tx02 {
+  opacity: 1;
+}
+
+#tx02 p {
+  margin-top: calc(26 * var(--vf));
+}
+
+@media (hover: none), (pointer: coarse) {
+  .pf:hover,
+  #ph02 .pf.in:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  #c02 {
+    padding: 140px 0 120px;
+  }
+
+  #g02 {
+    display: flex;
+    flex-direction: column;
+    padding: 0 24px;
+  }
+
+  #tx02w {
+    order: -1;
+    margin-bottom: 56px;
+  }
+
+  #tx02 {
+    position: static;
+    top: auto !important;
+  }
+
+  #c02 #tx02 h2.big {
+    font-size: 32px;
+    line-height: 1.3;
+  }
+
+  #tx02 p {
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  #ph02 {
+    gap: 32px;
+  }
+
+  #ph02 .pf {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  #ph02 .pf.in.tap {
+    transform: scale(1.05) rotate(-2.5deg);
+    position: relative;
+    z-index: 2;
+  }
+
+  #ph02 .pf.in.tap:nth-child(2) {
+    transform: scale(1.05) rotate(2.5deg);
+  }
+}

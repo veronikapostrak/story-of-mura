@@ -1,0 +1,150 @@
+#c09 {
+  height: 900vh;
+}
+
+#c09.drag9,
+#c09.drag9 * {
+  cursor: grabbing;
+}
+
+#t09 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(860px, calc(var(--u) * 86));
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  color: var(--ink);
+  font-weight: 400;
+  font-size: max(20px, calc(var(--uf) * 1.72));
+  line-height: 1.38;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#t09 .wv {
+  display: inline-block;
+  will-change: transform;
+}
+
+#t09 .u .wv {
+  text-decoration: none;
+}
+
+#ppl {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.pp {
+  position: absolute;
+  left: 0;
+  bottom: 12vh;
+  height: 68vh;
+  width: auto;
+  will-change: transform;
+  pointer-events: auto;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    scale 0.5s cubic-bezier(0.2, 0.75, 0.25, 1),
+    rotate 0.5s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.pp:hover {
+  scale: 1.04;
+  rotate: var(--tl, 2deg);
+}
+
+.pp.front {
+  z-index: 200;
+}
+
+#cap09 {
+  opacity: 0;
+}
+
+@media (min-width: 761px) {
+  #cap09 {
+    max-width: min(860px, calc(var(--u) * 56));
+    margin: 0 auto;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .pp:hover {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@media (hover: none) {
+  #t09::after {
+    content: 'Tap the underlined words';
+    display: block;
+    margin-top: 20px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+    transition: opacity 0.4s;
+  }
+
+  body.tap09 #t09::after {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  #c09 {
+    height: 220vh;
+  }
+
+  #c09 .stage {
+    touch-action: pan-y;
+  }
+
+  #t09 {
+    width: calc(var(--u) * 100 - 48px);
+    font-size: 20px;
+    line-height: 1.4;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  #t09::after {
+    content: 'Hold the underlined words';
+    display: block;
+    margin-top: 24px;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0.6;
+  }
+
+  body.tap09 #t09::after {
+    opacity: 0.6;
+  }
+
+  .pp {
+    bottom: auto !important;
+    top: 46svh;
+    translate: 0 -50%;
+    height: auto !important;
+    width: auto;
+    max-height: 50svh;
+    max-width: calc(var(--u) * 100 - 48px);
+  }
+
+  .pp.tap {
+    scale: 1.06;
+    rotate: var(--tl, 2deg);
+  }
+}

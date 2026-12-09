@@ -1,0 +1,266 @@
+/* Editorial word-wave & typewriter spans */
+.wv {
+  display: inline-block;
+  white-space: pre;
+}
+
+.glue {
+  white-space: nowrap;
+}
+
+.tc {
+  visibility: hidden;
+}
+
+.tc.on {
+  visibility: visible;
+}
+
+.tc.caret {
+  position: relative;
+}
+
+.tc.caret::after {
+  content: '';
+  position: absolute;
+  right: -0.06em;
+  top: 0.08em;
+  bottom: 0.02em;
+  width: 0.08em;
+  min-width: 1.5px;
+  background: currentColor;
+  animation: caretB 0.9s steps(1) infinite;
+}
+
+@keyframes caretB {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Animated left-to-right underlines */
+.u {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 0.02em);
+  background-size: 0% var(--ult, 0.2em);
+  padding-bottom: 0.17em;
+  transition: background-size 0.9s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.u.drawn {
+  background-size: 100% var(--ult, 0.2em);
+}
+
+.u .wv {
+  display: inline;
+  text-decoration: none;
+}
+
+.u:has(.wv:not(:only-child)) {
+  background: none;
+  padding-bottom: 0;
+}
+
+.u:has(.wv:not(:only-child)) .wv {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 0.02em);
+  background-size: 0% var(--ult, 0.2em);
+  padding-bottom: 0.17em;
+  transition: background-size 0.45s linear;
+}
+
+.u.drawn .wv,
+.u.drawn:has(.wv:not(:only-child)) .wv {
+  background-size: 100% var(--ult, 0.2em);
+}
+
+.twg:not(.typed) .u,
+.twg:not(.typed) .u .wv,
+#t05:not(.typed) .u,
+#t05:not(.typed) .u .wv {
+  background-size: 0% var(--ult, 0.2em);
+}
+
+.ua {
+  position: relative;
+  white-space: nowrap;
+}
+
+.ua::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.27em;
+  height: 0.2em;
+  border-radius: 0.1em;
+  background: currentColor;
+  transform: scaleX(var(--ul, 0));
+  transform-origin: left center;
+}
+
+@media (max-width: 760px) {
+  .u {
+    --ult: 4px;
+  }
+}
+
+/* Circular arrow controls (chapters 04, 05, 06, 14 lightbox) */
+.ar {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #1f1e20;
+  transition: opacity 0.2s;
+}
+
+.ar svg {
+  display: block;
+}
+
+.ar circle {
+  fill: transparent;
+  stroke: #1f1e20;
+  transition:
+    fill 0.2s,
+    stroke 0.2s;
+}
+
+.ar path {
+  fill: none;
+  stroke: #1f1e20;
+  transition: stroke 0.2s;
+}
+
+.ar:hover circle {
+  fill: #7e7d7d;
+  stroke: #7e7d7d;
+}
+
+.ar:hover path {
+  stroke: #f4f2ef;
+}
+
+.ar:active circle,
+.ar.clk circle {
+  fill: #1f1e20;
+  stroke: #1f1e20;
+}
+
+.ar:active path,
+.ar.clk path {
+  stroke: #f4f2ef;
+}
+
+.ar:disabled {
+  opacity: 0.25;
+  cursor: default;
+  pointer-events: none;
+}
+
+.ar.lt circle {
+  stroke: #f4f2ef;
+}
+
+.ar.lt path {
+  stroke: #f4f2ef;
+}
+
+.ar.lt:hover circle {
+  fill: #7e7d7d;
+  stroke: #7e7d7d;
+}
+
+.ar.lt:hover path {
+  stroke: #f4f2ef;
+}
+
+.ar.lt:active circle,
+.ar.lt.clk circle {
+  fill: #f4f2ef;
+  stroke: #f4f2ef;
+}
+
+.ar.lt:active path,
+.ar.lt.clk path {
+  stroke: #1f1e20;
+}
+
+/* Pill CTA button */
+.btn {
+  display: inline-block;
+  background: var(--dark);
+  color: var(--bg);
+  text-decoration: none;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1.05em 2.2em;
+  border-radius: 99px;
+  transition:
+    background 0.25s ease,
+    transform 0.4s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  background: #4a484a;
+  transform: scale(1.04);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Stage horizontal edge fades (c04, c05, c09) */
+.ef {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(220px, calc(var(--u) * 13));
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.ef.l {
+  left: 0;
+  background: linear-gradient(90deg, var(--efc) 0%, transparent 100%);
+}
+
+.ef.r {
+  right: 0;
+  background: linear-gradient(270deg, var(--efc) 0%, transparent 100%);
+}
+
+.ef.on {
+  opacity: 1;
+}
+
+@media (max-width: 760px), (hover: none) {
+  .ef {
+    display: none;
+  }
+}
+
+/* Mobile "Hold the underlined words" helper */
+.hu {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .hu {
+    display: block;
+    opacity: 0.6;
+    color: var(--ink);
+  }
+}

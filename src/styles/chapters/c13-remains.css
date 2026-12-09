@@ -1,0 +1,113 @@
+#c13 {
+  height: 160vh;
+  background: var(--dark);
+}
+
+#c13 .stage {
+  background: #000;
+}
+
+#v13 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: grayscale(1) brightness(0.72) contrast(1.2);
+  transition: opacity 1.6s ease;
+}
+
+#v13.on {
+  opacity: 1;
+}
+
+#gr13 {
+  position: absolute;
+  inset: -50%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: gr13 0.9s steps(4) infinite;
+}
+
+@keyframes gr13 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-4%, 3%);
+  }
+  50% {
+    transform: translate(3%, -5%);
+  }
+  75% {
+    transform: translate(-2%, -3%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+#sh13 {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 14, 16, 0.5);
+}
+
+.t13 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(820px, calc(var(--u) * 82));
+  transform: translate(-50%, -50%);
+  color: #f4f2ef;
+  mix-blend-mode: normal;
+  opacity: 0;
+  font-weight: 400;
+  font-size: max(20px, calc(var(--uf) * 1.72));
+  line-height: 1.38;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+  z-index: 3;
+  translate: 0 10px;
+  transition:
+    opacity 0.9s ease,
+    translate 0.9s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.t13.on {
+  opacity: 1;
+  translate: 0 0;
+}
+
+#cap13 {
+  color: #f4f2ef;
+  mix-blend-mode: normal;
+  z-index: 4;
+}
+
+@media (max-width: 760px) {
+  html.snap13 {
+    scroll-snap-type: y proximity;
+  }
+
+  .snap13a {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    pointer-events: none;
+  }
+
+  .t13 {
+    width: calc(var(--u) * 100 - 48px);
+    font-size: 20px;
+    line-height: 1.4;
+  }
+}

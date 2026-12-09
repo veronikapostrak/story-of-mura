@@ -1,0 +1,58 @@
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.12s !important;
+    transition-delay: 0s !important;
+  }
+
+  .patH {
+    display: none;
+  }
+
+  #logo svg,
+  #logo svg.pulse,
+  #hint.on,
+  #intro .ib,
+  #tag5 .sw,
+  #lt6,
+  #gr13,
+  #rot figure {
+    animation: none;
+  }
+
+  #mapBox,
+  #intro,
+  #wk3,
+  #pr3,
+  #c03,
+  #t3 p,
+  .u,
+  .u .wv,
+  .lb {
+    transition: none;
+  }
+
+  .lb {
+    opacity: 1;
+    transform: none;
+  }
+
+  #c01.rgo #rTitle {
+    animation: none;
+    transform: translate(calc(50vw - var(--x0) - 50%), -50%);
+  }
+
+  @media (max-width: 760px) {
+    #c01.rgo #rTitle {
+      transform: translate(calc(var(--u) * 50 - 24px - 50%), -100%);
+    }
+  }
+}

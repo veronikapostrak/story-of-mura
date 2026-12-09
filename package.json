@@ -1,0 +1,30 @@
+{
+  "name": "story-of-mura",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An interactive scroll story about Mura, once Slovenia's most iconic fashion brand (1925–2009).",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "check": "vp check",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "test": "vp test --run"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vite-plus": "^1.10.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.28.0",
+      "onFail": "download"
+    }
+  }
+}

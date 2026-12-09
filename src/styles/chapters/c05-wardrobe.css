@@ -1,0 +1,295 @@
+#c05 {
+  height: 230vh;
+}
+
+#c05 .stage {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#c05 .patG,
+#c05 .patP,
+#c05 .patH {
+  transition: opacity 0.9s ease;
+}
+
+#t05 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(860px, calc(var(--u) * 86));
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-weight: 400;
+  font-size: max(20px, calc(var(--uf) * 1.72));
+  line-height: 1.38;
+  color: var(--ink);
+  text-wrap: balance;
+  z-index: 5;
+}
+
+#t05 .wv {
+  display: inline-block;
+  will-change: transform;
+}
+
+#t05 .u .wv {
+  display: inline-block;
+  text-decoration: none;
+}
+
+#t05 .u .wv + .wv {
+  margin-left: 0;
+}
+
+#wr5 {
+  position: absolute;
+  inset: 0;
+}
+
+#manq {
+  position: absolute;
+  left: 50%;
+  top: 20vh;
+  height: 60vh;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#manq img {
+  height: 100%;
+  width: auto;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.jk {
+  position: absolute;
+  left: 50%;
+  top: calc(20vh + 60vh * 0.035);
+  height: calc(60vh * 0.74);
+  width: auto;
+  opacity: 0;
+  will-change: transform;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#arr5 {
+  position: absolute;
+  left: 50%;
+  top: calc(80vh + 50px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease 0.4s;
+}
+
+#c05.coats #arr5 {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#sw5 {
+  display: none;
+}
+
+/* Swinging price tag */
+#tag5 {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22vh;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+#tag5.on {
+  opacity: 1;
+}
+
+#tag5 .sw {
+  position: relative;
+  transform-origin: 99.4% 0.3%;
+}
+
+#tag5 .sw.go {
+  animation: swing5 1.3s ease-in-out 1;
+}
+
+#tag5 img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#tag5 .tt {
+  position: absolute;
+  left: 46%;
+  top: 64.8%;
+  width: 46%;
+  transform: translate(-50%, -50%) rotate(23deg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  font-size: calc(22vh * 0.058);
+  line-height: 1.12;
+  color: #1f1e20;
+  text-align: left;
+}
+
+#tag5 .tt b {
+  font-weight: 800;
+}
+
+@keyframes swing5 {
+  0% {
+    transform: rotate(0);
+  }
+  28% {
+    transform: rotate(5deg);
+  }
+  64% {
+    transform: rotate(-2.6deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@media (min-width: 761px) {
+  #t05 {
+    transition:
+      transform 1.1s cubic-bezier(0.6, 0, 0.3, 1),
+      opacity 0.6s ease;
+  }
+
+  #c05:not(.coats) #t05 {
+    transition:
+      transform 1.1s cubic-bezier(0.6, 0, 0.3, 1) 0.25s,
+      opacity 0.6s ease 0.45s;
+  }
+
+  #c05.coats #t05 {
+    transform: translate(calc(-50% - var(--u) * 100), -50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #wr5 {
+    transform: translateX(calc(var(--u) * 100));
+    transition: transform 1.1s cubic-bezier(0.6, 0, 0.3, 1);
+  }
+
+  #c05.coats #wr5 {
+    transform: none;
+  }
+
+  #manq {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+
+  #c05 .jk {
+    opacity: 1;
+    transition: opacity 0.35s ease;
+  }
+
+  #c05:not(.coats) .jk {
+    opacity: 0;
+  }
+}
+
+@media (hover: none) {
+  #t05::after {
+    content: 'Tap the underlined words';
+    display: block;
+    margin-top: 20px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+    transition: opacity 0.4s;
+  }
+
+  body.tap05 #t05::after {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  #c05 {
+    height: 210vh;
+  }
+
+  #c05 .stage {
+    touch-action: pan-y;
+  }
+
+  #t05 {
+    width: calc(var(--u) * 100 - 48px);
+    font-size: 20px;
+    line-height: 1.4;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  #t05::after {
+    content: 'Hold the underlined words';
+    display: block;
+    margin-top: 24px;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0.6;
+  }
+
+  body.tap05 #t05::after {
+    opacity: 0.6;
+  }
+
+  #manq {
+    top: 15svh;
+    height: 66svh;
+  }
+
+  .jk {
+    top: calc(15svh + 66svh * 0.035);
+    height: calc(66svh * 0.74);
+  }
+
+  #arr5 {
+    display: none;
+  }
+
+  #sw5 {
+    display: block;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.5s;
+  }
+
+  #c05.m2 #sw5 {
+    opacity: 0.6;
+  }
+
+  #tag5 {
+    display: block;
+    width: 17svh;
+  }
+
+  #tag5 .tt {
+    font-size: calc(17svh * 0.058);
+  }
+}
