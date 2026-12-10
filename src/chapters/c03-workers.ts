@@ -196,8 +196,8 @@ export function initChapter03(): Chapter03Controller {
     }
     if (armed && !rafId) rafId = requestAnimationFrame(tick);
 
-    const enterStage2 = mobile ? 0.26 : 0.18;
-    const revertStage1 = mobile ? 0.12 : 0.08;
+    const enterStage2 = mobile ? 0.3 : 0.24;
+    const revertStage1 = mobile ? 0.14 : 0.1;
     let needsTick = false;
     if (stage === 1 && progress >= enterStage2) {
       if (!pendingStage2) needsTick = true;

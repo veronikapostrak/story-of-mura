@@ -1,5 +1,5 @@
 #c10 {
-  height: 250vh;
+  height: 220vh;
 }
 
 #c10 .stage {
@@ -78,7 +78,7 @@
 
 @media (max-width: 760px) {
   #c10 {
-    height: 150vh;
+    height: 190vh;
   }
 
   #c10 .stage {

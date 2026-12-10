@@ -125,7 +125,7 @@ export function initChapter06(): Chapter06Controller {
       return;
     }
 
-    const isOpenMobile = section.classList.contains('m2') ? progress >= 0.38 : progress >= 0.5;
+    const isOpenMobile = section.classList.contains('m2') ? progress >= 0.26 : progress >= 0.4;
     const stateChanged = isOpenMobile !== section.classList.contains('m2');
     if (stateChanged) {
       section.classList.toggle('m2', isOpenMobile);

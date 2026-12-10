@@ -1,5 +1,5 @@
 #c01 {
-  height: 240vh;
+  height: 340vh;
   --mw: min(calc(var(--u) * 46), 76vh);
 }
 
@@ -335,6 +335,7 @@ body.rev #mapIn {
   }
 
   #c01 {
+    height: 280vh;
     --mw: calc((var(--u) * 100 - 48px) * 0.9);
   }
 

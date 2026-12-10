@@ -1,5 +1,5 @@
 #c03 {
-  height: 280vh;
+  height: 230vh;
   margin-bottom: max(140px, calc(var(--u) * 9));
   background: var(--dark);
   color: var(--bg);

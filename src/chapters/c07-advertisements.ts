@@ -167,10 +167,10 @@ export function initChapter07(audio: AudioController): Chapter07Controller {
       p > 0.01 &&
       p < 0.98;
 
-    heading.style.opacity = String(1 - segment(p, 0, 0.04));
-    heading.style.pointerEvents = p > 0.03 ? 'none' : '';
+    heading.style.opacity = String(1 - segment(p, 0, 0.08));
+    heading.style.pointerEvents = p > 0.06 ? 'none' : '';
 
-    const vo = segment(p, 0.02, 0.08);
+    const vo = segment(p, 0.04, 0.14);
     vbox.style.opacity = String(vo);
     vbox.style.pointerEvents = vo > 0.5 ? 'auto' : 'none';
 
@@ -181,7 +181,7 @@ export function initChapter07(audio: AudioController): Chapter07Controller {
     soundBtn.style.pointerEvents = vo > 0.5 ? 'auto' : 'none';
 
     textEl.classList.add('fadeup');
-    textEl.classList.toggle('on', p > 0.08);
+    textEl.classList.toggle('on', p > 0.14);
 
     document.body.classList.toggle('vid7', vo > 0.5);
 

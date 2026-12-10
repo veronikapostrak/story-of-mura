@@ -153,7 +153,7 @@ export function initChapter04(onVisualChange: () => void): Chapter04Controller {
       section.style.setProperty('--ay', `${textBottom + 50 + cardHeight + 33}px`);
     }
     strip.style.setProperty('--H', `${cardHeight}px`);
-    section.style.height = `${mobile ? viewport.height * 1.8 : viewport.height * 1.3}px`;
+    section.style.height = `${mobile ? viewport.height * 1.8 : viewport.height * 1.7}px`;
   }
 
   return {
