@@ -823,10 +823,16 @@
         ></a>
         <p class="small">
           or email
-          <a
-            href="mailto:thestoryofmura@proton.me?subject=My%20Mura%20label%20for%20the%20archive&amp;body=Hello%2C%0A%0Ahere%20is%20a%20photo%20of%20my%20Mura%20label%20for%20The%20Story%20of%20Mura%20archive.%0A%0A(Please%20attach%20the%20photo%20before%20sending.)%0A%0A"
-            >thestoryofmura@proton.me</a
+          <button
+            type="button"
+            id="copyEmail"
+            data-email="thestoryofmura@proton.me"
+            title="Click to copy email address"
+            aria-label="Copy email address thestoryofmura@proton.me"
           >
+            thestoryofmura@proton.me
+          </button>
+          <span id="copyEmailStatus" class="copy-status" role="status" aria-live="polite"></span>
         </p>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { ARCHIVE_LABELS, type LabelOrientation, type LabelSpec } from '../data/labels';
-import { clamp, isMobile, qsRequired } from '../core/dom';
+import { clamp, isMobile, qs, qsRequired } from '../core/dom';
 import { flashArrow } from '../core/slider';
 
 function shuffle<T>(items: T[]): T[] {
@@ -174,4 +174,55 @@ export function initChapter14(onScrollLock?: (locked: boolean) => void): void {
   });
 
   lightbox.addEventListener('dragstart', (e) => e.preventDefault());
+
+  // Click-to-copy email address below "Send a photo" CTA
+  const copyBtn = qs<HTMLButtonElement>('#copyEmail');
+  const copyStatus = qs<HTMLElement>('#copyEmailStatus');
+  let copyTimer = 0;
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      const email = copyBtn.dataset.email ?? copyBtn.textContent?.trim() ?? '';
+      if (!email) return;
+
+      const showCopied = (): void => {
+        if (!copyStatus) return;
+        copyStatus.textContent = 'Copied';
+        copyStatus.classList.add('on');
+        window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          copyStatus.classList.remove('on');
+        }, 2000);
+      };
+
+      if (navigator.clipboard?.writeText) {
+        void navigator.clipboard
+          .writeText(email)
+          .then(showCopied)
+          .catch(() => {
+            fallbackCopy(email);
+            showCopied();
+          });
+      } else {
+        fallbackCopy(email);
+        showCopied();
+      }
+    });
+  }
+}
+
+function fallbackCopy(text: string): void {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+  } catch {
+    // Ignore
+  }
+  ta.remove();
 }

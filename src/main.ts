@@ -45,13 +45,13 @@ gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 // Reset scroll position on entry & back/forward cache restore
+// (Do not use beforeunload: desktop browsers fire it on mailto: links and would jump back to top)
 try {
   history.scrollRestoration = 'manual';
 } catch {
   // Ignore
 }
 window.scrollTo(0, 0);
-window.addEventListener('beforeunload', () => window.scrollTo(0, 0));
 window.addEventListener('load', () => {
   window.scrollTo(0, 0);
   requestAnimationFrame(() => window.scrollTo(0, 0));

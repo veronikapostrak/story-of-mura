@@ -121,12 +121,51 @@
 }
 
 #cta14 p {
+  position: relative;
   margin-top: 16px;
-  color: #7e7d7d;
+  color: #8a8989;
 }
 
-#cta14 p a {
+#cta14 p a,
+#copyEmail {
   color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  min-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+  -webkit-user-select: text;
+  user-select: text;
+  transition: color 0.2s ease;
+}
+
+#copyEmail:hover,
+#copyEmail:focus-visible {
+  color: #f4f2ef;
+}
+
+.copy-status {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  color: #f4f2ef;
+  font-size: 0.85em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.copy-status.on {
+  opacity: 1;
 }
 
 /* Lightbox dialog */
