@@ -28,7 +28,7 @@
   margin-bottom: calc(32 * var(--vf));
 }
 
-.sg h4 {
+.sg h3 {
   font-size: max(16px, calc(var(--uf) * 1.45));
   font-weight: 800;
   line-height: 1.2;
@@ -66,7 +66,7 @@
   margin: calc(120 * var(--vf)) auto 0;
 }
 
-#cred h4,
+#cred h3,
 #cred p {
   font-size: max(11px, calc(var(--u) * 0.8));
   font-weight: 400;
@@ -95,20 +95,27 @@
     width: calc(100% - 48px);
   }
 
-  .sg h4 {
+  .sg h3 {
     font-size: 16px;
   }
 
   #srcs p {
     font-size: 12px;
     line-height: 1.35;
+    margin-bottom: 12px;
+  }
+
+  .sg a {
+    display: inline-block;
+    padding: 4px 0;
+    min-height: 24px;
   }
 
   #cred {
     margin-top: 64px;
   }
 
-  #cred h4,
+  #cred h3,
   #cred p {
     font-size: 11px;
   }
