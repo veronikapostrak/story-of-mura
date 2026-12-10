@@ -170,15 +170,6 @@ export function createCursorController(deps: CursorDeps): CursorController {
     cursorEl.classList.toggle('big', Boolean(hit?.closest?.(BIG_CURSOR_SELECTOR)));
   });
 
-  // Preload lightweight hover underline images
-  qsa<HTMLElement>('.hv').forEach((el) => {
-    const src = el.dataset.img;
-    if (src) {
-      const img = new Image();
-      img.src = src;
-    }
-  });
-
   // Touch tablet: tap underlined word to show photo; pattern glow under finger
   if (isTouchDevice) {
     const hideHover = (): void => {

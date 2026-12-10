@@ -341,10 +341,28 @@ window.addEventListener('load', () => {
   smoothScroll.resize();
   ScrollTrigger.refresh();
   window.setTimeout(() => {
-    qsa<HTMLImageElement>('img[loading="lazy"]').forEach((img, idx) => {
+    const lazyImgs = qsa<HTMLImageElement>('img[loading="lazy"]');
+    lazyImgs.forEach((img, idx) => {
       window.setTimeout(() => {
         img.loading = 'eager';
       }, idx * 60);
+    });
+    const hoverSrcs = Array.from(
+      new Set(
+        qsa<HTMLElement>('.hv')
+          .map((el) => el.dataset.img)
+          .filter((src): src is string => Boolean(src)),
+      ),
+    );
+    const hoverOffset = lazyImgs.length * 60;
+    hoverSrcs.forEach((src, idx) => {
+      window.setTimeout(
+        () => {
+          const img = new Image();
+          img.src = src;
+        },
+        hoverOffset + idx * 60,
+      );
     });
   }, 1500);
 });
