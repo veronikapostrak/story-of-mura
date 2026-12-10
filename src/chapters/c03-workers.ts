@@ -217,15 +217,23 @@ export function initChapter03(): Chapter03Controller {
 
   function resize(): void {
     const mobile = isMobile();
+    const yearBottom = yearEl.offsetTop + yearEl.offsetHeight;
     const textBottom =
       textBox.offsetTop +
       Math.max(textA.offsetTop + textA.offsetHeight, textB.offsetTop + textB.offsetHeight);
-    const top = textBottom + (mobile ? 32 : 14);
+    const headerBottom = mobile ? textBottom : Math.max(yearBottom, textBottom);
     const captionReserve = mobile ? 80 : Math.max(28, viewport.height * 0.045) + 40;
-    const availableHeight = Math.max(120, viewport.height - captionReserve - top);
     const maxWidth = mobile
       ? viewport.width - 48
       : Math.min(viewport.width * 0.55, viewport.height * 0.9);
+
+    // Keep clean breathing room below both #yr3 and #t3, accounting for the ~2.5deg rotated corner on desktop
+    const baseGap = mobile ? 32 : 28;
+    const estAvail = Math.max(120, viewport.height - captionReserve - (headerBottom + baseGap));
+    const estWidth = Math.max(200, Math.min(maxWidth, (estAvail * 1600) / 1100));
+    const rotLift = mobile ? 0 : Math.ceil((estWidth / 2) * Math.sin((2.5 * Math.PI) / 180));
+    const top = headerBottom + baseGap + rotLift;
+    const availableHeight = Math.max(120, viewport.height - captionReserve - top);
 
     const protestWidth = Math.max(200, Math.min(maxWidth, (availableHeight * 1600) / 1100));
     const workerWidth = Math.max(200, Math.min(maxWidth, (availableHeight * 1006) / 681));
